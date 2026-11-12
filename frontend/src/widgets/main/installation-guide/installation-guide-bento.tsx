@@ -123,7 +123,10 @@ export const InstallationGuideBento = (props: IProps) => {
                 </div>
             )}
 
-            <ol className={classes.steps} data-count={blocks.length}>
+            <ol
+                className={classes.steps}
+                data-rest={blocks.length % 3}
+            >
                 {blocks.map((block, index) => {
                     const isLast = index === blocks.length - 1
 
@@ -169,7 +172,9 @@ export const InstallationGuideBento = (props: IProps) => {
                                                     __html: getIcon(button.svgIconKey)
                                                 }}
                                             />
-                                            {t(button.text)}
+                                            <span className={classes.buttonLabel}>
+                                                {t(button.text)}
+                                            </span>
                                         </UnstyledButton>
                                     ))}
                                 </div>
