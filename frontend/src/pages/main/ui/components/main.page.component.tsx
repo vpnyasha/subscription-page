@@ -3,6 +3,7 @@ import { TSubscriptionPagePlatformKey } from '@remnawave/subscription-page-types
 
 import {
     AccordionBlockRenderer,
+    BentoHeaderWidget,
     CardsBlockRenderer,
     InstallationGuideConnector,
     MinimalBlockRenderer,
@@ -71,36 +72,53 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     return (
         <Page>
             <Container maw={1200} pt="md" px={{ base: 'md', sm: 'lg', md: 'xl' }}>
-                {/* Вертикальные отступы заданы в CSS: на телефоне шапка
-                    прибавляет к верхнему высоту статус-бара. */}
-                <Box className="header-wrapper" px={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }}>
-                    <Group justify="space-between">
-                        <Group gap="sm" style={{ userSelect: 'none' }} wrap="nowrap">
-                            <Image
-                                alt="logo"
-                                fit="contain"
-                                src={BRAND_LOGO_URL}
-                                style={{
-                                    width: '32px',
-                                    height: '32px',
-                                    flexShrink: 0
-                                }}
+                {isBento ? (
+                    <BentoHeaderWidget
+                        brandName={brandName}
+                        currentLang={currentLang}
+                        linkSlot={
+                            <SubscriptionLinkWidget
+                                hideGetLink={
+                                    config.baseSettings.hideGetLinkButton ||
+                                    isSubscriptionInfoVisible
+                                }
+                                supportUrl=""
                             />
-                            <Title c="kimiko" fw={700} order={4} size="lg">
-                                {brandName}
-                            </Title>
-                        </Group>
+                        }
+                        supportUrl={config.brandingSettings.supportUrl}
+                    />
+                ) : (
+                    /* Вертикальные отступы заданы в CSS: на телефоне шапка
+                       прибавляет к верхнему высоту статус-бара. */
+                    <Box className="header-wrapper" px={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }}>
+                        <Group justify="space-between">
+                            <Group gap="sm" style={{ userSelect: 'none' }} wrap="nowrap">
+                                <Image
+                                    alt="logo"
+                                    fit="contain"
+                                    src={BRAND_LOGO_URL}
+                                    style={{
+                                        width: '32px',
+                                        height: '32px',
+                                        flexShrink: 0
+                                    }}
+                                />
+                                <Title c="kimiko" fw={700} order={4} size="lg">
+                                    {brandName}
+                                </Title>
+                            </Group>
 
-                        {/* Ссылка и QR живут в блоке подписки, поэтому в шапке
-                            кнопка нужна лишь когда блок скрыт настройкой панели. */}
-                        <SubscriptionLinkWidget
-                            hideGetLink={
-                                config.baseSettings.hideGetLinkButton || isSubscriptionInfoVisible
-                            }
-                            supportUrl={config.brandingSettings.supportUrl}
-                        />
-                    </Group>
-                </Box>
+                            {/* Ссылка и QR живут в блоке подписки, поэтому в шапке
+                                кнопка нужна лишь когда блок скрыт настройкой панели. */}
+                            <SubscriptionLinkWidget
+                                hideGetLink={
+                                    config.baseSettings.hideGetLinkButton || isSubscriptionInfoVisible
+                                }
+                                supportUrl={config.brandingSettings.supportUrl}
+                            />
+                        </Group>
+                    </Box>
+                )}
             </Container>
 
             <Container

@@ -23,12 +23,13 @@ import { useSubscription } from '@entities/subscription-info-store'
 import { getIconFromLibrary } from '@shared/utils/config-parser'
 import { TemplateEngine } from '@shared/utils/template-engine'
 import { useAppConfig } from '@entities/app-config-store'
-import { showCopyNotification } from '@shared/constants'
+import { getActiveThemeName, showCopyNotification } from '@shared/constants'
 import { copyText } from '@shared/utils/copy-text'
 import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
 
 import { IBlockRendererProps } from './components/blocks/renderer-block.interface'
+import { InstallationGuideBento } from './installation-guide-bento'
 import classes from './installation-guide.module.css'
 
 export type TBlockVariant = 'accordion' | 'cards' | 'minimal' | 'timeline'
@@ -162,6 +163,28 @@ export const InstallationGuideConnector = (props: IProps) => {
     }
 
     const getIcon = (iconKey: string) => getIconFromLibrary(iconKey, svgLibrary)
+
+    /* «Бенто» (суффикс -p у username): та же логика, своя разметка. */
+    if (getActiveThemeName() === 'p') {
+        return (
+            <InstallationGuideBento
+                apps={platformApps}
+                currentLang={currentLang}
+                fallbackTitle={t(baseTranslations.installationGuideHeader)}
+                getIcon={getIcon}
+                onAppSelect={setSelectedAppIndex}
+                onButtonClick={handleButtonClick}
+                onPlatformSelect={(value) => {
+                    setSelectedPlatform(value)
+                    setSelectedAppIndex(0)
+                }}
+                platforms={availablePlatforms}
+                selectedAppIndex={selectedAppIndex}
+                selectedPlatform={selectedPlatform}
+                t={t}
+            />
+        )
+    }
 
     return (
         <Card p={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }} radius="lg">

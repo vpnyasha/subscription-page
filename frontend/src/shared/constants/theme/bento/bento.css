@@ -51,3 +51,64 @@ html[data-kimiko-theme='p'] .header-wrapper::before {
     border: none;
     box-shadow: none;
 }
+
+/*
+ * Фон на широком экране. По бокам от колонки остаются пустые поля, раньше их
+ * занимали фигуры. Здесь — точечная сетка на фиксированном слое и три плоские
+ * фигуры в цветах темы, частично за краем экрана. Только мышь и шире 1100px:
+ * на телефоне полей нет, а фиксированные слои у краёв трогают тинт баров
+ * Safari (см. CLAUDE.md).
+ *
+ * Слои те же, что у обычной темы: .animated-background (z-index 0) и
+ * body::before/::after (z-index 1) — под контентом (z-index 2), клики не ловят.
+ */
+@media (min-width: 1101px) and (hover: hover) {
+    html[data-kimiko-theme='p'] .animated-background::before {
+        background-image: radial-gradient(rgb(18 18 18 / 16%) 1.5px, transparent 1.9px);
+        background-size: 24px 24px;
+        background-position: 12px 12px;
+    }
+
+    /* Кольцо сверху слева. */
+    html[data-kimiko-theme='p'] .animated-background::after {
+        content: '';
+        position: absolute;
+        top: 96px;
+        left: calc(50% - 400px - 300px);
+        width: 180px;
+        height: 180px;
+        border: 2px solid var(--bento-ink);
+        border-radius: 50%;
+        opacity: 0.85;
+    }
+
+    html[data-kimiko-theme='p'] body::before,
+    html[data-kimiko-theme='p'] body::after {
+        display: block;
+        opacity: 1;
+        filter: none;
+        background-image: none;
+    }
+
+    /* Лаймовый круг, уходящий за нижний левый угол. */
+    html[data-kimiko-theme='p'] body::before {
+        left: -160px;
+        bottom: -160px;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background-color: var(--bento-lime);
+    }
+
+    /* Оранжевая плитка справа, повёрнутая — как выпавшая из сетки. */
+    html[data-kimiko-theme='p'] body::after {
+        top: 160px;
+        right: -70px;
+        bottom: auto;
+        width: 280px;
+        height: 280px;
+        border-radius: 64px;
+        background-color: var(--bento-orange);
+        transform: rotate(16deg);
+    }
+}

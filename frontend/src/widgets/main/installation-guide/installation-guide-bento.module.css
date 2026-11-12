@@ -1,0 +1,273 @@
+/*
+ * Гайд установки «Бенто». Без общей карточки: заголовок, таблетки и плитки
+ * шагов лежат прямо на холсте, как блок подписки над ними.
+ *
+ * Шаги: на телефоне — две колонки, последний шаг во всю ширину, если он
+ * остаётся без пары; на широком экране — до трёх колонок в ряд.
+ */
+.root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: var(--mantine-spacing-md);
+}
+
+.head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+
+.title {
+    margin: 0 4px;
+    font-family: var(--mantine-font-family-headings);
+    font-size: clamp(1.3rem, 5.8vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.pills,
+.apps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--kimiko-surface);
+    color: var(--bento-ink);
+    font-size: var(--mantine-font-size-sm);
+}
+
+@media (min-width: 48em) {
+    .pill {
+        height: 44px;
+        padding: 0 18px;
+    }
+}
+
+.pill[data-active] {
+    background: var(--bento-ink);
+    color: #fff;
+    font-weight: 600;
+}
+
+.appsLabel {
+    margin: 0 6px 0 4px;
+    font-size: var(--mantine-font-size-sm);
+    color: var(--mantine-color-dimmed);
+}
+
+.appPill {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 1.5px solid var(--bento-ink);
+    border-radius: 999px;
+    color: var(--bento-ink);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+}
+
+.appPill[data-active] {
+    background: var(--bento-ink);
+    color: #fff;
+}
+
+@media (hover: hover) {
+    .pill:not([data-active]):hover,
+    .appPill:not([data-active]):hover {
+        background: var(--kimiko-surface-hover);
+    }
+}
+
+/* ── Шаги ─────────────────────────────────────────────────────────────── */
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Последний шаг без пары — во всю ширину, иначе справа дыра. */
+.steps[data-count='1'] .step,
+.steps[data-count='3'] .step[data-last],
+.steps[data-count='5'] .step[data-last] {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 48em) {
+    .steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .steps[data-count='2'] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps[data-count='4'] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .steps[data-count='3'] .step[data-last],
+    .steps[data-count='5'] .step[data-last] {
+        grid-column: auto;
+    }
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px;
+    border-radius: var(--mantine-radius-lg);
+    background: var(--kimiko-surface);
+}
+
+@media (min-width: 48em) {
+    .step {
+        gap: 10px;
+        min-height: 200px;
+        padding: 24px;
+    }
+}
+
+.step[data-last] {
+    background: var(--bento-ink);
+    color: #fff;
+}
+
+.number {
+    font-family: var(--mantine-font-family-headings);
+    font-size: clamp(2.1rem, 9vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--bento-orange);
+}
+
+.step[data-last] .number {
+    color: var(--bento-lime);
+}
+
+.stepTitle {
+    margin: 0;
+    font-size: var(--mantine-font-size-md);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.stepText {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.5;
+    color: var(--mantine-color-dimmed);
+    white-space: pre-line;
+}
+
+.step[data-last] .stepText {
+    color: var(--bento-ink-dimmed);
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+@media (min-width: 48em) {
+    .buttons {
+        flex-flow: row wrap;
+    }
+
+    /* На широкой плитке места хватает — кнопка в одну строку, по размеру. */
+    .button {
+        padding: 0 18px;
+        white-space: nowrap;
+    }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    line-height: 1.25;
+    text-align: left;
+    border-radius: var(--mantine-radius-md);
+    background: var(--bento-ink);
+    color: #fff;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    text-align: center;
+}
+
+.button[data-kind='accent'] {
+    background: var(--bento-lime);
+    color: var(--bento-ink);
+}
+
+/* На тёмной плитке тёмная кнопка пропала бы. */
+.step[data-last] .button[data-kind='ink'] {
+    background: #fff;
+    color: var(--bento-ink);
+}
+
+@media (hover: hover) {
+    .button:hover {
+        filter: brightness(1.12);
+    }
+
+    .button[data-kind='accent']:hover {
+        filter: brightness(0.96);
+    }
+}
+
+.button:focus-visible,
+.pill:focus-visible,
+.appPill:focus-visible {
+    outline: 2px solid var(--bento-ink);
+    outline-offset: 2px;
+}
+
+.buttonIcon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 18px;
+    height: 18px;
+}
+
+/* Иконки из панели приходят без размеров и своими цветами — приводим к
+   текущему цвету кнопки, иначе на лайме и чёрном они теряются. */
+.buttonIcon svg {
+    width: 100%;
+    height: 100%;
+    color: currentcolor;
+}
+
+.buttonIcon svg [fill]:not([fill='none']) {
+    fill: currentcolor;
+}
+
+.buttonIcon svg [stroke]:not([stroke='none']) {
+    stroke: currentcolor;
+}
