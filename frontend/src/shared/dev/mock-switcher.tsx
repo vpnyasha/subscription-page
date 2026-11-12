@@ -6,7 +6,10 @@ import {
     useSubscriptionInfoStoreInfo
 } from '@entities/subscription-info-store'
 
+import { getActiveThemeName, TKimikoThemeName } from '@shared/constants'
+
 import { IMockState, MOCK_STATES } from './mock-states'
+import { THEME_QUERY_KEY } from './theme-override'
 
 const QUERY_KEY = 'mock'
 
@@ -50,6 +53,18 @@ export function MockSwitcher() {
         window.history.replaceState(null, '', url)
     }, [active, actions])
 
+    /*
+     * Тема выбирается один раз до загрузки бандла (как в проде), поэтому
+     * переключение — через перезагрузку с ?theme=, а не на лету.
+     */
+    const activeTheme = getActiveThemeName()
+
+    const switchTheme = (name: TKimikoThemeName) => {
+        const url = new URL(window.location.href)
+        url.searchParams.set(THEME_QUERY_KEY, name)
+        window.location.assign(url)
+    }
+
     const groups = MOCK_STATES.reduce<Record<string, IMockState[]>>((acc, state) => {
         acc[state.group] = [...(acc[state.group] ?? []), state]
         return acc
@@ -65,6 +80,28 @@ export function MockSwitcher() {
                     <Text c="dimmed" fw={600} size="sm">
                         Состояния подписки
                     </Text>
+                </Group>
+
+                <Group gap={6}>
+                    <Text c="dimmed" size="xs" w={80}>
+                        Тема
+                    </Text>
+                    <Button
+                        onClick={() => switchTheme('base')}
+                        radius="md"
+                        size="compact-xs"
+                        variant={activeTheme === 'base' ? 'filled' : 'default'}
+                    >
+                        Обычная
+                    </Button>
+                    <Button
+                        onClick={() => switchTheme('p')}
+                        radius="md"
+                        size="compact-xs"
+                        variant={activeTheme === 'p' ? 'filled' : 'default'}
+                    >
+                        Бенто · -p
+                    </Button>
                 </Group>
 
                 <Group gap={6}>

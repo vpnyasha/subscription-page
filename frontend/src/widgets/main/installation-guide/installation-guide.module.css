@@ -21,7 +21,7 @@
 /* Список раскрывается поверх карточек и орнамента, поэтому подложка почти
    плотная и с сильным размытием — сквозь лёгкую названия платформ терялись. */
 .platformDropdown {
-    background: rgb(247 244 239 / 92%);
+    background: color-mix(in srgb, var(--kimiko-surface-raised-solid) 92%, transparent);
     backdrop-filter: blur(24px) saturate(1.4);
     -webkit-backdrop-filter: blur(24px) saturate(1.4);
     border: 1px solid var(--kimiko-border-strong);
@@ -60,11 +60,16 @@
 
 .appButtonActive,
 .appButtonActive:hover {
-    background: linear-gradient(90deg, rgba(140, 47, 42, 0.1) 0%, rgba(140, 47, 42, 0.03) 100%);
-    border-color: rgba(140, 47, 42, 0.25);
+    /* Цвета от акцента темы, а не числами: в «Бенто» акцент графитовый. */
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--kimiko-accent) 10%, transparent) 0%,
+        color-mix(in srgb, var(--kimiko-accent) 3%, transparent) 100%
+    );
+    border-color: color-mix(in srgb, var(--kimiko-accent) 25%, transparent);
     border-left-color: var(--mantine-color-kimiko-6);
     box-shadow:
-        inset 4px 0 12px -4px rgba(140, 47, 42, 0.2),
+        inset 4px 0 12px -4px color-mix(in srgb, var(--kimiko-accent) 20%, transparent),
         0 1px 6px var(--kimiko-shadow);
 }
 

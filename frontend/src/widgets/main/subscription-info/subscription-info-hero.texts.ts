@@ -9,13 +9,23 @@ import dayjs from 'dayjs'
 interface IHeroTexts {
     connect: string
     expiring: string
+    /** Плитки «Бенто»: подсказка под ID. */
+    idHint: string
+    /** Плитки «Бенто»: подпись над числом. */
+    left: string
     neverConnectedHint: string
     neverConnectedStatus: string
     neverConnectedTitle: string
+    /** Плитки «Бенто»: подпись кнопки QR. */
+    qr: string
     renew: string
+    /** Плитки «Бенто»: подпись над статусом без числа. */
+    subscription: string
     support: string
     today: string
     tomorrow: string
+    /** Плитки «Бенто»: лимит под потраченным трафиком. */
+    trafficOf: string
     yesterday: string
 }
 
@@ -23,27 +33,37 @@ const TEXTS: Record<string, IHeroTexts> = {
     en: {
         connect: 'Connect',
         expiring: 'Expiring',
+        idHint: 'Mention it when you contact support',
+        left: 'Left',
         neverConnectedHint:
             'Your subscription is active, but no traffic has gone through it yet. Install the app and connect — it takes a couple of minutes.',
         neverConnectedStatus: 'Not connected',
         neverConnectedTitle: 'Let’s get you connected',
+        qr: 'QR code',
         renew: 'Renew subscription',
+        subscription: 'Subscription',
         support: 'Contact support',
         today: 'today at {time}',
         tomorrow: 'tomorrow at {time}',
+        trafficOf: 'of {limit}',
         yesterday: 'yesterday at {time}'
     },
     ru: {
         connect: 'Подключиться',
         expiring: 'Истекает',
+        idHint: 'Назовите его в поддержке',
+        left: 'Осталось',
         neverConnectedHint:
             'Подписка активна, но трафика через неё ещё не проходило. Установите приложение и подключитесь — это займёт пару минут.',
         neverConnectedStatus: 'Не подключено',
         neverConnectedTitle: 'Вы ещё не подключались',
+        qr: 'QR-код',
         renew: 'Продлить подписку',
+        subscription: 'Подписка',
         support: 'Написать в поддержку',
         today: 'сегодня в {time}',
         tomorrow: 'завтра в {time}',
+        trafficOf: 'из {limit}',
         yesterday: 'вчера в {time}'
     }
 }

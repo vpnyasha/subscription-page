@@ -5,7 +5,7 @@
 
 .accordionItem[data-active] {
     background: var(--kimiko-accent-soft);
-    border-color: rgba(140, 47, 42, 0.3);
+    border-color: color-mix(in srgb, var(--kimiko-accent) 30%, transparent);
 }
 
 .accordionControl {

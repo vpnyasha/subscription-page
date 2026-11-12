@@ -37,7 +37,7 @@
         <link rel="preconnect" crossorigin="anonymous" href="https://fonts.gstatic.com" />
 
         <link
-            href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&family=Golos+Text:wght@400..700&display=swap"
             rel="stylesheet"
         />
         <link
@@ -57,5 +57,24 @@
         <script type="module" src="./src/main.tsx"></script>
 
         <div id="sbpg" data-panel="<%- panelData %>"></div>
+
+        <!-- Выбор темы по суффиксу username (см. shared/constants/theme/variant.ts,
+             правило продублировано там). Скрипт обычный, не модуль, и стоит
+             сразу за данными панели: он выполняется до первой отрисовки, и
+             аниме-декор, нарисованный чистым CSS, не успевает мелькнуть у тех,
+             кому положена другая тема. Ошибка разбора — обычная тема. -->
+        <script>
+            (function () {
+                try {
+                    var raw = document.getElementById('sbpg').getAttribute('data-panel')
+                    if (!raw) return
+                    var username = JSON.parse(atob(raw)).response.user.username
+                    if (!/-p$/.test(username)) return
+                    document.documentElement.setAttribute('data-kimiko-theme', 'p')
+                    var meta = document.querySelector('meta[name="theme-color"]')
+                    if (meta) meta.setAttribute('content', '#E9E6DF')
+                } catch (e) {}
+            })()
+        </script>
     </body>
 </html>

@@ -7,13 +7,14 @@ import {
     InstallationGuideConnector,
     MinimalBlockRenderer,
     RawKeysWidget,
+    SubscriptionInfoBentoWidget,
     SubscriptionInfoHeroWidget,
     SubscriptionLinkWidget,
     TimelineBlockRenderer
 } from '@widgets/main'
 import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
 import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
-import { BRAND_LOGO_URL, INSTALL_ANCHOR_ID } from '@shared/constants'
+import { BRAND_LOGO_URL, getActiveThemeName, INSTALL_ANCHOR_ID } from '@shared/constants'
 import { MockSwitcher } from '@shared/dev/mock-switcher'
 import { Page } from '@shared/ui'
 
@@ -30,14 +31,15 @@ const BLOCK_RENDERERS = {
 } as const
 
 /*
- * У форка один вид блока подписки, поэтому любой вариант из конфига панели
- * рисуется одинаково. Скрыть блок целиком по-прежнему можно.
+ * У форка один вид блока подписки на тему, поэтому любой вариант из конфига
+ * панели рисуется одинаково: в обычной теме — карточкой, в «Бенто» (суффикс
+ * `-p` у username) — плитками. Скрыть блок целиком по-прежнему можно.
  */
-const SUBSCRIPTION_INFO_BLOCK_RENDERERS = {
-    cards: SubscriptionInfoHeroWidget,
-    collapsed: SubscriptionInfoHeroWidget,
-    expanded: SubscriptionInfoHeroWidget,
-    hidden: null
+const SUBSCRIPTION_INFO_BLOCK_VISIBLE = {
+    cards: true,
+    collapsed: true,
+    expanded: true,
+    hidden: false
 } as const
 
 export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProps) => {
@@ -59,8 +61,12 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
 
     const atLeastOnePlatformApp = Object.values(hasPlatformApps).some((value) => value)
 
-    const SubscriptionInfoBlockRenderer =
-        SUBSCRIPTION_INFO_BLOCK_RENDERERS[config.uiConfig.subscriptionInfoBlockType]
+    const isSubscriptionInfoVisible =
+        SUBSCRIPTION_INFO_BLOCK_VISIBLE[config.uiConfig.subscriptionInfoBlockType]
+
+    // Тема читается при отрисовке, а не при загрузке модуля: dev-стенд
+    // (?theme=p) ставит её уже после того, как модули импортированы.
+    const isBento = getActiveThemeName() === 'p'
 
     return (
         <Page>
@@ -89,8 +95,7 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                             кнопка нужна лишь когда блок скрыт настройкой панели. */}
                         <SubscriptionLinkWidget
                             hideGetLink={
-                                config.baseSettings.hideGetLinkButton ||
-                                SubscriptionInfoBlockRenderer !== null
+                                config.baseSettings.hideGetLinkButton || isSubscriptionInfoVisible
                             }
                             supportUrl={config.brandingSettings.supportUrl}
                         />
@@ -116,9 +121,12 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                         вырезаются целиком. */}
                     {import.meta.env.DEV && <MockSwitcher />}
 
-                    {SubscriptionInfoBlockRenderer && (
-                        <SubscriptionInfoBlockRenderer isMobile={isMobile} />
-                    )}
+                    {isSubscriptionInfoVisible &&
+                        (isBento ? (
+                            <SubscriptionInfoBentoWidget />
+                        ) : (
+                            <SubscriptionInfoHeroWidget isMobile={isMobile} />
+                        ))}
 
                     {atLeastOnePlatformApp && (
                         /* Якорь для кнопки «Подключиться» у ни разу не

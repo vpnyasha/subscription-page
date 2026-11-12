@@ -1,0 +1,53 @@
+/*
+ * «Бенто»: глобальные правила, которые отличаются от обычной темы.
+ *
+ * Всё висит на атрибуте data-kimiko-theme='p' на <html> — его ставит
+ * инлайновый скрипт в index.html до первой отрисовки, поэтому аниме-декор
+ * обычной темы не успевает мелькнуть. Цвета и токены приходят из
+ * bentoCssVariablesResolver; здесь только выключение декора и пара правил,
+ * которые global.css задаёт мимо токенов.
+ *
+ * Прозрачные пустышки сэмплинга (html::before/::after) остаются как есть:
+ * без них бары iOS Safari 26 перестают быть стеклянными в любой теме.
+ */
+
+/* Фигуры по краям экрана. */
+html[data-kimiko-theme='p'] body::before,
+html[data-kimiko-theme='p'] body::after {
+    display: none;
+}
+
+/* Подложка: на широком экране её рисует .animated-background::before,
+   на телефоне — фон html (см. global.css). Остаётся сплошная заливка холста. */
+html[data-kimiko-theme='p'] .animated-background::before {
+    background-image: none;
+}
+
+html[data-kimiko-theme='p'] {
+    background: var(--mantine-color-body);
+}
+
+/* Свет у нижней кромки гасил фигуры — без них он просто белёсая полоса. */
+html[data-kimiko-theme='p'] #root::after {
+    display: none;
+}
+
+/*
+ * На узком экране global.css делает поверхности полупрозрачными, чтобы фигура
+ * просвечивала сквозь карточки. Фигуры нет — плитки должны быть белыми.
+ * Специфичность выше :root из медиазапроса, поэтому правило выигрывает.
+ */
+html[data-kimiko-theme='p']:root {
+    --kimiko-surface: #fff;
+    --kimiko-surface-raised: var(--kimiko-surface-raised-solid);
+    --kimiko-content-top: var(--mantine-spacing-md);
+    --kimiko-stack-gap: var(--mantine-spacing-sm);
+}
+
+/* Шапка — такая же плитка, как остальные: без стекла и рамки. */
+html[data-kimiko-theme='p'] .header-wrapper::before {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+}

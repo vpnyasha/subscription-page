@@ -4,6 +4,7 @@ import '@mantine/nprogress/styles.layer.css'
 import '@gfazioli/mantine-spinner/styles.css'
 
 import './global.css'
+import './shared/constants/theme/bento/bento.css'
 
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
 import { DirectionProvider, MantineProvider } from '@mantine/core'
@@ -13,7 +14,8 @@ import { Notifications } from '@mantine/notifications'
 import { ModalsProvider } from '@mantine/modals'
 import { useMediaQuery } from '@mantine/hooks'
 
-import { kimikoCssVariablesResolver, theme } from '@shared/constants'
+import { bentoCssVariablesResolver, bentoTheme } from '@shared/constants/theme/bento'
+import { getActiveThemeName, kimikoCssVariablesResolver, theme } from '@shared/constants'
 import { initDayjs } from '@shared/utils/time-utils'
 import { useSmoothScroll } from '@shared/hooks'
 
@@ -30,13 +32,22 @@ export function App() {
 
     useSmoothScroll()
 
+    /*
+     * Тему выбрал инлайновый скрипт в index.html ещё до загрузки бандла (по
+     * суффиксу username, см. shared/constants/theme/variant.ts), здесь она
+     * только читается. В течение жизни страницы не меняется.
+     */
+    const isBento = getActiveThemeName() === 'p'
+
     return (
         <DirectionProvider>
             <MantineProvider
-                cssVariablesResolver={kimikoCssVariablesResolver}
+                cssVariablesResolver={
+                    isBento ? bentoCssVariablesResolver : kimikoCssVariablesResolver
+                }
                 defaultColorScheme="light"
                 forceColorScheme="light"
-                theme={theme}
+                theme={isBento ? bentoTheme : theme}
             >
                 <ModalsProvider>
                     {/*
