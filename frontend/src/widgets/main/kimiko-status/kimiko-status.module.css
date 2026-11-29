@@ -142,8 +142,14 @@
     margin-top: 16px;
 }
 
+/* Блок — контейнер для запросов ниже: плитки зависят от ширины самого блока,
+   а не окна. В узкой колонке «Истекла» на ПК остаётся список, как на телефоне. */
+.servers {
+    container-type: inline-size;
+}
+
 /* ПК: полоса плиток — 5 в ряд на широком, ниже переносятся (3 + 2). */
-@media (min-width: 900px) {
+@container (min-width: 700px) {
     .list {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -199,7 +205,7 @@
     }
 }
 
-@media (min-width: 1280px) {
+@container (min-width: 1100px) {
     .list {
         grid-template-columns: repeat(5, minmax(0, 1fr));
     }

@@ -90,7 +90,7 @@ export function KimikoServersBlock({ status }: Pick<IProps, 'status'>) {
     const texts = getStatusTexts(currentLang)
 
     return (
-        <div>
+        <div className={classes.servers}>
             <div className={classes.label}>{texts.serversTitle}</div>
             <div className={classes.list}>
                 {status.servers.map((server) => (
