@@ -130,7 +130,7 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
 
     const bottom = (
         <div className={classes.bottom}>
-            <RawKeysWidget isMobile={isMobile} />
+            {canConnect && <RawKeysWidget isMobile={isMobile} />}
             <Center>
                 <LanguagePicker
                     currentLang={currentLang}
