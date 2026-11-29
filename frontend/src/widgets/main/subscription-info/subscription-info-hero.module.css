@@ -367,23 +367,14 @@ button.item:active {
     border-radius: 12px;
 }
 
-/* ПК: карточка статуса шире и крупнее, тянется на высоту верхнего ряда. */
+/* ПК: карточка статуса шире и крупнее; высота — по содержимому. */
 @media (min-width: 900px) {
-    /* Карточка тянется на высоту ряда — кнопка прижимается к низу, чтобы
-       свободное место было между данными и кнопкой, а не под кнопкой. */
     .card {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
         padding: 24px 26px;
     }
 
     .card > .mainButton {
-        margin-top: auto;
-    }
-
-    .card > :has(+ .mainButton) {
-        margin-bottom: 20px;
+        margin-top: 20px;
     }
 
     .big {
