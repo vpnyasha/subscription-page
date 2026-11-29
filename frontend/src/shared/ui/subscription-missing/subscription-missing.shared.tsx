@@ -1,6 +1,8 @@
 import { Button, Card, Center, Stack, Text, Title } from '@mantine/core'
 import { TSubscriptionPageLanguageCode } from '@remnawave/subscription-page-types'
-import { IconMessageCircle, IconShieldCheck } from '@tabler/icons-react'
+import { IconMessageCircle } from '@tabler/icons-react'
+
+import { BRAND_LOGO_URL } from '@shared/constants'
 
 /**
  * Заглушка для голого домена: панель отдаёт данные подписки только по ссылке
@@ -32,20 +34,13 @@ export function SubscriptionMissingShared({ lang, supportUrl }: IProps) {
         <Center p="md" pt="8vh" style={{ alignItems: 'flex-start' }}>
             <Card maw={420} px={22} py={28} radius="lg" w="100%">
                 <Stack align="center" gap="sm">
-                    <div
-                        style={{
-                            width: 56,
-                            height: 56,
-                            borderRadius: 16,
-                            background: 'var(--kimiko-ink)',
-                            color: 'var(--kimiko-on-ink)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}
-                    >
-                        <IconShieldCheck size={28} stroke={1.75} />
-                    </div>
+                    <img
+                        alt="Kimiko"
+                        height={56}
+                        src={BRAND_LOGO_URL}
+                        style={{ display: 'block' }}
+                        width={56}
+                    />
 
                     <Title c="var(--mantine-color-text)" fz={19} order={2} ta="center">
                         {texts.title}
