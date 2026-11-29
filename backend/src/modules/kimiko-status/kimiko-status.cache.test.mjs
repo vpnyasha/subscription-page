@@ -106,3 +106,47 @@ test('заглушка тоже кэшируется — лежащий исто
     await get();
     assert.equal(calls, 1);
 });
+
+test('ошибка апстрима: один warn за TTL, URL без query, с причиной', async () => {
+    let t = 0;
+    const warnings = [];
+    const get = createKimikoStatusSource({
+        url: 'http://bff.local/app/public/status?token=secret',
+        ttlMs: 1000,
+        now: () => t,
+        warn: (message) => warnings.push(message),
+        fetchImpl: async () => jsonResponse({}, 502),
+    });
+    await get();
+    await get();
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /http:\/\/bff\.local\/app\/public\/status/);
+    assert.match(warnings[0], /502/);
+    assert.doesNotMatch(warnings[0], /secret/);
+
+    t = 1500;
+    await get();
+    assert.equal(warnings.length, 2);
+});
+
+test('сетевая ошибка: warn с причиной, удачный ответ — без warn', async () => {
+    const warnings = [];
+    const failing = createKimikoStatusSource({
+        url: 'http://x',
+        warn: (message) => warnings.push(message),
+        fetchImpl: async () => {
+            throw new Error('ECONNREFUSED');
+        },
+    });
+    await failing();
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /ECONNREFUSED/);
+
+    const ok = createKimikoStatusSource({
+        url: 'http://x',
+        warn: (message) => warnings.push(message),
+        fetchImpl: async () => jsonResponse(UPSTREAM),
+    });
+    await ok();
+    assert.equal(warnings.length, 1);
+});

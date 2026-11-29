@@ -132,8 +132,9 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const body = (() => {
         if (!canConnect) {
             return (
+                // Без баннера техработ: подключаться не к чему, «обновите подписку»
+                // тут только сбивает с главного — продления.
                 <div className={clsx(classes.col, classes.narrow)}>
-                    {banner}
                     {statusCard}
                     {servers}
                     {note}

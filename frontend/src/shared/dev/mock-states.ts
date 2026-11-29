@@ -121,8 +121,8 @@ export const MOCK_STATES: IMockState[] = [
     },
     {
         group: 'Особые',
-        key: 'limited',
-        label: 'Лимит трафика',
+        key: 'withLimit',
+        label: 'С лимитом трафика',
         patch: () => ({
             ...at(45 * DAY_MS),
             ...traffic('45.2 GiB', '48533041152', '210.7 GiB', '226248785920'),
@@ -161,6 +161,19 @@ export const MOCK_STATES: IMockState[] = [
         key: 'disabled',
         label: 'Отключена вручную',
         patch: () => ({ ...at(30 * DAY_MS), ...USED, isActive: false, userStatus: 'DISABLED' })
+    },
+    {
+        group: 'Особые',
+        key: 'limited',
+        label: 'Кончился трафик (LIMITED)',
+        patch: () => ({
+            ...at(20 * DAY_MS),
+            ...traffic('50 GiB', '53687091200', '148.3 GiB', '159254220800'),
+            trafficLimit: '50 GiB',
+            trafficLimitBytes: '53687091200',
+            isActive: false,
+            userStatus: 'LIMITED'
+        })
     },
     {
         group: 'Особые',

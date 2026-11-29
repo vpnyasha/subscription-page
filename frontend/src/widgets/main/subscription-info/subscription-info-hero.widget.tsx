@@ -47,7 +47,8 @@ export const SubscriptionInfoHeroWidget = ({ hero }: IHeroProps) => {
         state,
         supportUrl,
         texts,
-        trafficLine
+        trafficLine,
+        trafficValue
     } = hero
 
     const isCritical = state.kind === 'running' && state.tone === 'critical'
@@ -55,6 +56,7 @@ export const SubscriptionInfoHeroWidget = ({ hero }: IHeroProps) => {
     const badgeClass: TBadgeClass = (() => {
         if (badge.tone === 'ok') return 'success'
         if (badge.tone === 'muted') return 'info'
+        if (state.kind === 'limited') return 'danger'
         if (badge.tone === 'warning') return isCritical ? 'danger' : 'warning'
         return state.isRanOut ? 'danger' : 'neutral'
     })()
@@ -94,6 +96,13 @@ export const SubscriptionInfoHeroWidget = ({ hero }: IHeroProps) => {
             return state.tone === 'normal'
                 ? scroll(texts.connectDevice, false)
                 : link(texts.renew, botUrl, <IconSend size={20} stroke={1.75} />)
+        }
+        if (state.kind === 'limited') {
+            return link(
+                texts.support,
+                supportUrl || botUrl,
+                <IconMessageCircle size={20} stroke={1.75} />
+            )
         }
         if (state.isRanOut) return link(texts.renew, botUrl, <IconSend size={20} stroke={1.75} />)
         return link(
@@ -160,6 +169,18 @@ export const SubscriptionInfoHeroWidget = ({ hero }: IHeroProps) => {
                     >
                         {trafficLine}
                     </div>
+                </>
+            )}
+
+            {state.kind === 'limited' && (
+                <>
+                    <div className={clsx(classes.big, classes.compact, 'num')}>{trafficValue}</div>
+                    <p className={classes.text}>{texts.limitedHint}</p>
+                    {!state.isUnlimited && (
+                        <div className={clsx(classes.meta, classes.metaGap, 'num')}>
+                            {texts.subscriptionUntil.replace('{date}', expiresValue)}
+                        </div>
+                    )}
                 </>
             )}
 

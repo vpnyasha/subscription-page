@@ -29,8 +29,12 @@ const BILLING_PERIODS_DAYS = [31, 93, 186, 366, 732]
  * срока ему ничего не говорит. Такому нужен не индикатор, а кнопка «Подключить»
  * — это классический instructional empty state, самый недооформленный экран в
  * подписочных продуктах.
+ *
+ * `limited` — кончился трафик (`userStatus: LIMITED`). Панель отдаёт при этом
+ * `isActive = false`, но это не «выключено вручную»: срок идёт, ссылка и
+ * установка нужны, просто человеку надо написать в поддержку.
  */
-export type TSubscriptionKind = 'expired' | 'onboarding' | 'running'
+export type TSubscriptionKind = 'expired' | 'limited' | 'onboarding' | 'running'
 
 export type TSubscriptionTone = 'critical' | 'expired' | 'normal' | 'warning'
 
@@ -68,7 +72,8 @@ export function getSubscriptionState(user: TUser, now: number): ISubscriptionSta
         : Number.POSITIVE_INFINITY
 
     const isRanOut = !isUnlimited && msLeft <= 0
-    const isExpired = !user.isActive || isRanOut
+    const isLimited = !isRanOut && user.userStatus === 'LIMITED'
+    const isExpired = !isLimited && (!user.isActive || isRanOut)
 
     /*
      * Признак «ни разу не подключался» берётся из трафика за всё время, а не за
@@ -80,12 +85,15 @@ export function getSubscriptionState(user: TUser, now: number): ISubscriptionSta
 
     const kind: TSubscriptionKind = (() => {
         if (isExpired) return 'expired'
+        if (isLimited) return 'limited'
         if (neverConnected) return 'onboarding'
         return 'running'
     })()
 
     const tone: TSubscriptionTone = (() => {
         if (isExpired) return 'expired'
+        // Без трафика не работает ничего — тревога того же уровня, что последние сутки.
+        if (isLimited) return 'critical'
         // Новичка тревожить нечем: он ещё не дошёл до установки, а не «теряет» доступ.
         if (kind === 'onboarding' || isUnlimited) return 'normal'
         if (msLeft <= CRITICAL_MS) return 'critical'
@@ -97,7 +105,7 @@ export function getSubscriptionState(user: TUser, now: number): ISubscriptionSta
         BILLING_PERIODS_DAYS.find((period) => user.daysLeft <= period) ?? user.daysLeft
 
     const progress = (() => {
-        if (isExpired) return 0
+        if (isExpired || isLimited) return 0
         if (isUnlimited) return 100
         return Math.min(100, Math.max(0, (msLeft / (billingPeriod * DAY_MS)) * 100))
     })()

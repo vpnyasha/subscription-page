@@ -34,6 +34,18 @@ interface IOptions {
     ttlMs?: number;
     fetchImpl?: typeof fetch;
     now?: () => number;
+    /** Куда сообщить об ошибке апстрима. Без него блок серверов пропадал молча. */
+    warn?: (message: string) => void;
+}
+
+/** Адрес без query и фрагмента: в логе не должно оказаться токенов из строки запроса. */
+function urlForLog(url: string): string {
+    try {
+        const parsed = new URL(url);
+        return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+        return url.split(/[?#]/)[0];
+    }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -69,7 +81,24 @@ export function sanitizeKimikoStatus(raw: unknown): IKimikoStatus {
  * Одновременные запросы при пустом кэше делят одну загрузку.
  */
 export function createKimikoStatusSource(options: IOptions): () => Promise<IKimikoStatus> {
-    const { url, timeoutMs = 3000, ttlMs = 30_000, fetchImpl = fetch, now = Date.now } = options;
+    const {
+        url,
+        timeoutMs = 3000,
+        ttlMs = 30_000,
+        fetchImpl = fetch,
+        now = Date.now,
+        warn = () => undefined,
+    } = options;
+
+    /*
+     * Заглушка кэшируется на тот же TTL, что и удачный ответ, поэтому load()
+     * зовётся не чаще раза за TTL — и warn вместе с ним: лог не заливается при
+     * лежащей мини-апе, но и не молчит.
+     */
+    const fail = (reason: string): IKimikoStatus => {
+        warn(`Kimiko status: ${urlForLog(url)} недоступен (${reason}), блок серверов скрыт`);
+        return KIMIKO_STATUS_FALLBACK;
+    };
 
     let cached: { value: IKimikoStatus; at: number } | null = null;
     let inflight: Promise<IKimikoStatus> | null = null;
@@ -80,10 +109,10 @@ export function createKimikoStatusSource(options: IOptions): () => Promise<IKimi
                 signal: AbortSignal.timeout(timeoutMs),
                 headers: { accept: 'application/json' },
             });
-            if (!res.ok) return KIMIKO_STATUS_FALLBACK;
+            if (!res.ok) return fail(`HTTP ${res.status}`);
             return sanitizeKimikoStatus(await res.json());
-        } catch {
-            return KIMIKO_STATUS_FALLBACK;
+        } catch (error) {
+            return fail(error instanceof Error ? error.message : String(error));
         }
     };
 

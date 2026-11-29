@@ -8,7 +8,7 @@ import { IconCheck, IconChevronRight } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { INSTALL_ANCHOR_ID, showCopyNotification } from '@shared/constants'
-import { useTranslation } from '@shared/hooks'
+import { scrollToElement, useTranslation } from '@shared/hooks'
 import { openKimikoSheet } from '@shared/ui/kimiko-sheet'
 import { getIconFromLibrary, getLocalizedText } from '@shared/utils/config-parser'
 import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
@@ -104,9 +104,9 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
         setAppName(name)
         setStep(0)
         // Список «Других приложений» ниже шагов — возвращаем к началу установки.
-        document
-            .getElementById(INSTALL_ANCHOR_ID)
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        // Через Lenis: при активной плавной прокрутке нативный scrollIntoView не едет.
+        const anchor = document.getElementById(INSTALL_ANCHOR_ID)
+        if (anchor) scrollToElement(anchor)
     }
 
     const openPlatformSheet = () => {

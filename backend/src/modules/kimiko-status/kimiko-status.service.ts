@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { TypedConfigService } from '@common/config/app-config';
 
@@ -10,11 +10,13 @@ import {
 
 @Injectable()
 export class KimikoStatusService {
+    private readonly logger = new Logger(KimikoStatusService.name);
     private readonly source: () => Promise<IKimikoStatus>;
 
     constructor(config: TypedConfigService) {
         this.source = createKimikoStatusSource({
             url: config.get('KIMIKO_STATUS_URL') || KIMIKO_STATUS_DEFAULT_URL,
+            warn: (message) => this.logger.warn(message),
         });
     }
 

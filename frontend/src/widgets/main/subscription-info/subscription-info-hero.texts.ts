@@ -17,6 +17,8 @@ export interface IHeroTexts {
     idHint: string
     inactiveHint: string
     left: string
+    limitedHint: string
+    limitedStatus: string
     neverConnectedHint: string
     neverConnectedStatus: string
     neverConnectedTitle: string
@@ -53,6 +55,8 @@ const TEXTS: Record<string, IHeroTexts> = {
         idHint: 'Mention it when you contact support',
         inactiveHint: 'Access was turned off manually. Contact support — we’ll sort it out.',
         left: '{value} left',
+        limitedHint: 'Your subscription traffic has run out. Message us — we’ll sort it out.',
+        limitedStatus: 'Traffic limit',
         neverConnectedHint:
             'Your subscription is active, but no traffic has gone through it yet. Install the app and connect — it takes a couple of minutes.',
         neverConnectedStatus: 'Not connected',
@@ -89,6 +93,8 @@ const TEXTS: Record<string, IHeroTexts> = {
         idHint: 'Назовите его в поддержке',
         inactiveHint: 'Доступ выключен вручную. Напишите в поддержку — разберёмся.',
         left: 'осталось {value}',
+        limitedHint: 'Трафик по подписке закончился. Напишите нам — разберёмся.',
+        limitedStatus: 'Лимит трафика',
         neverConnectedHint:
             'Подписка активна, но трафика через неё ещё не проходило. Установите приложение и подключитесь — это займёт пару минут.',
         neverConnectedStatus: 'Не подключено',

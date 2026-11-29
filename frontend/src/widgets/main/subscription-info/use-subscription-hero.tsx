@@ -162,6 +162,9 @@ export function useSubscriptionHero() {
         if (state.kind === 'onboarding') {
             return { label: texts.neverConnectedStatus, tone: 'muted' }
         }
+        if (state.kind === 'limited') {
+            return { label: texts.limitedStatus, tone: 'warning' }
+        }
         if (state.kind === 'expired') {
             return {
                 label: state.isRanOut ? t(baseTranslations.expired) : t(baseTranslations.inactive),
@@ -259,7 +262,11 @@ export function useSubscriptionHero() {
         })
     }
 
-    /** Подключаться есть к чему: подписка не истекла и не выключена. */
+    /**
+     * Подключаться есть к чему: подписка не истекла и не выключена. Кончившийся
+     * трафик (`limited`) установку и ссылку не прячет — после разговора с
+     * поддержкой они снова нужны, переустанавливать ничего не надо.
+     */
     const canConnect = state.kind !== 'expired'
 
     return {
