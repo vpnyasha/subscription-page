@@ -28,6 +28,8 @@ import { customLogFilter } from '@common/utils/filter-logs/filter-logs';
 import { getAssetsPath, isDevelopment, isDevOrDebugLogsEnabled } from '@common/utils/startup-app';
 import { getStartMessage } from '@common/utils/startup-app/get-start-message';
 
+import { KIMIKO_STATUS_ROUTE } from '@modules/kimiko-status/kimiko-status.controller';
+
 import { AppModule } from './app.module';
 
 // const levels = {
@@ -128,7 +130,10 @@ async function bootstrap(): Promise<void> {
 
     const customSubPrefix = config.get('CUSTOM_SUB_PREFIX');
 
-    app.setGlobalPrefix(customSubPrefix ?? '', { exclude: [APP_CONFIG_ROUTE_WO_LEADING_PATH] });
+    // Kimiko: статус серверов — по абсолютному пути, как и конфиг страницы.
+    app.setGlobalPrefix(customSubPrefix ?? '', {
+        exclude: [APP_CONFIG_ROUTE_WO_LEADING_PATH, KIMIKO_STATUS_ROUTE],
+    });
 
     if (customSubPrefix) {
         logger.info('[CONFIG] CUSTOM_SUB_PREFIX: ' + customSubPrefix);
