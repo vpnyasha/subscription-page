@@ -1,7 +1,7 @@
 import { Button, Center } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { TSubscriptionPagePlatformKey } from '@remnawave/subscription-page-types'
-import { IconMessageCircle, IconShieldCheck } from '@tabler/icons-react'
+import { IconMessageCircle } from '@tabler/icons-react'
 import {
     InstallationGuideConnector,
     KimikoMaintenanceBanner,
@@ -16,7 +16,7 @@ import {
 } from '@widgets/main'
 import clsx from 'clsx'
 
-import { DESKTOP_QUERY, INSTALL_ANCHOR_ID } from '@shared/constants'
+import { BRAND_LOGO_URL, DESKTOP_QUERY, INSTALL_ANCHOR_ID } from '@shared/constants'
 import { MockSwitcher } from '@shared/dev/mock-switcher'
 import { Page } from '@shared/ui'
 import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
@@ -79,9 +79,8 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const header = (
         <header className={classes.head}>
             <div className={classes.mark}>
-                <div className={classes.logo}>
-                    <IconShieldCheck size={20} stroke={1.75} />
-                </div>
+                {/* Знак — тот же SVG-мастер, что фавикон и иконка мини-апы. */}
+                <img alt="" className={classes.logo} src={BRAND_LOGO_URL} />
                 <div className={classes.name}>{brandName || 'Kimiko'}</div>
             </div>
             {supportUrl !== '' && (

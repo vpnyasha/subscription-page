@@ -29,14 +29,10 @@
 }
 
 .logo {
+    display: block;
+    flex: none;
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: var(--kimiko-ink);
-    color: var(--kimiko-on-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .name {
