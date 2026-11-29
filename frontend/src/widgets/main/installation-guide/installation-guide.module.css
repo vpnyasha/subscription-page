@@ -291,6 +291,19 @@
     height: 100%;
 }
 
+/* Белые логотипы апстрима: графитовая плашка, сам знак — цветом холста. */
+.logoMono {
+    background: var(--kimiko-ink);
+    color: var(--kimiko-canvas);
+}
+
+/* Цветной логотип со своей плиткой (INCY): во всю ячейку, без плашки. */
+.logoColor {
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
 /* ── ПК (>= 900px): установка во всю ширину, слева платформы и приложения ── */
 @media (min-width: 900px) {
     .small {

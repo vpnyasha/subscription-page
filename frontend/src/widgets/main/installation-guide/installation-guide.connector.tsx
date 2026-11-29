@@ -20,6 +20,7 @@ import { vibrate } from '@shared/utils/vibrate'
 import { useAppConfig } from '@entities/app-config-store'
 import { useSubscription } from '@entities/subscription-info-store'
 
+import { isMonochromeSvg, recolorMonochromeSvg } from './app-logo'
 import classes from './installation-guide.module.css'
 import { getInstallTexts } from './installation-guide.texts'
 
@@ -52,6 +53,8 @@ function initials(name: string): string {
 /**
  * Значок приложения: логотип из `svgLibrary` панели по `svgIconKey` приложения,
  * как рисовал апстрим; ключа нет или он не найден в библиотеке — инициалы.
+ * Монохромный логотип (белый под тёмную тему апстрима) — светлым на графитовой
+ * плашке, цветной — как есть, без плашки (см. `app-logo.ts`).
  */
 function AppIcon({
     app,
@@ -64,10 +67,11 @@ function AppIcon({
 }) {
     const svg = app.svgIconKey ? getIconFromLibrary(app.svgIconKey, svgLibrary) : undefined
     if (svg) {
+        const mono = isMonochromeSvg(svg)
         return (
             <span
-                className={`${className} ${classes.logo}`}
-                dangerouslySetInnerHTML={{ __html: svg }}
+                className={`${className} ${classes.logo} ${mono ? classes.logoMono : classes.logoColor}`}
+                dangerouslySetInnerHTML={{ __html: mono ? recolorMonochromeSvg(svg) : svg }}
             />
         )
     }

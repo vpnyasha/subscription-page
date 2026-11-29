@@ -10,9 +10,9 @@
  */
 
 import { SubscriptionPageRawConfigSchema } from '@remnawave/subscription-page-types'
-import { fileURLToPath } from 'node:url'
-import path from 'node:path'
 import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LOCALES = ['ru', 'en']
@@ -28,7 +28,15 @@ const stroke = (body) =>
 const filled = (body) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">${body}</svg>`
 
+/*
+ * Логотипы приложений — настоящие, из svgLibrary боевой панели (снимок 2026-11-29):
+ * белые монохромные под тёмную тему апстрима и цветной INCY со своей плиткой.
+ * На них проверяется, что тёплая тема показывает оба вида.
+ */
+const appLogos = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/dev-app-logos.json'), 'utf8'))
+
 const svgLibrary = {
+    ...appLogos,
     windows: filled(
         '<path d="M3 5.5l7.5-1v7H3v-6zm0 13l7.5 1v-7H3v6zm8.5 1.2L21 21V12.5h-9.5v7.2zM11.5 3v7.5H21V3l-9.5 1.3z"/>'
     ),
@@ -99,11 +107,30 @@ const connectBlock = () => ({
     buttons: []
 })
 
+// Ключ логотипа в svgLibrary — как в боевой панели.
+const LOGO_KEYS = {
+    INCY: 'INCY',
+    Happ: 'Happ',
+    FlClashX: 'FlClashX',
+    'Koala Clash': 'KoalaClash',
+    'Prizrak-Box': 'PrizrakBox',
+    'Clash Verge': 'ClashVerge',
+    Stash: 'Stash',
+    Streisand: 'Streisand',
+    Shadowrocket: 'Shadowrocket',
+    'Clash Meta': 'ClashMeta',
+    v2rayNG: 'VRayNG'
+}
+
 const app = (name, featured, iconKey, downloadLabel, downloadLink) => ({
     name,
     featured,
-    svgIconKey: iconKey,
-    blocks: [installBlock(downloadLabel, downloadLink, iconKey), subscriptionBlock(), connectBlock()]
+    svgIconKey: LOGO_KEYS[name] ?? iconKey,
+    blocks: [
+        installBlock(downloadLabel, downloadLink, iconKey),
+        subscriptionBlock(),
+        connectBlock()
+    ]
 })
 
 const config = {
@@ -128,7 +155,10 @@ const config = {
         installationGuideHeader: text('Установка', 'Installation'),
         connectionKeysHeader: text('Ключи подключения', 'Connection keys'),
         linkCopied: text('Ссылка скопирована', 'Link copied'),
-        linkCopiedToClipboard: text('Ссылка скопирована в буфер обмена', 'Link copied to clipboard'),
+        linkCopiedToClipboard: text(
+            'Ссылка скопирована в буфер обмена',
+            'Link copied to clipboard'
+        ),
         getLink: text('Ссылка на подписку', 'Subscription link'),
         scanQrCode: text('Отсканируйте QR-код', 'Scan the QR code'),
         scanQrCodeDescription: text(
@@ -153,19 +183,25 @@ const config = {
     svgLibrary,
     /*
      * Набор приложений повторяет public/assets/app-config.json из апстрима,
-     * чтобы локальная страница была похожа на боевую. Иконки приложений в бою
-     * приходят из svgLibrary панели; здесь вместо них иконка платформы.
+     * чтобы локальная страница была похожа на боевую; Windows и Linux — как в
+     * боевой панели. Логотипы приложений — из dev-app-logos.json.
      */
     platforms: {
         windows: {
             displayName: text('Windows', 'Windows'),
             svgIconKey: 'windows',
             apps: [
-                app('FlClashX', false, 'windows', 'Windows', 'https://github.com/chen08209/FlClash'),
+                app('INCY', true, 'windows', 'Windows', 'https://incy.app'),
+                app('Happ', false, 'windows', 'Windows', 'https://happ.su/main/download'),
+                app(
+                    'FlClashX',
+                    false,
+                    'windows',
+                    'Windows',
+                    'https://github.com/chen08209/FlClash'
+                ),
                 app('Koala Clash', false, 'windows', 'Windows', 'https://github.com/koalaclash'),
-                app('Prizrak-Box', false, 'windows', 'Windows', 'https://github.com/prizrak-box'),
-                app('Happ', true, 'windows', 'Windows', 'https://happ.su/main/download'),
-                app('Clash Verge', false, 'windows', 'Windows', 'https://github.com/clash-verge-rev/clash-verge-rev/releases')
+                app('Prizrak-Box', false, 'windows', 'Windows', 'https://github.com/prizrak-box')
             ]
         },
         macos: {
@@ -175,7 +211,13 @@ const config = {
                 app('Happ', true, 'apple', 'App Store', 'https://apps.apple.com/app/id6504287215'),
                 app('Koala Clash', false, 'apple', 'GitHub', 'https://github.com/koalaclash'),
                 app('FlClashX', false, 'apple', 'GitHub', 'https://github.com/chen08209/FlClash'),
-                app('Clash Verge', false, 'apple', 'GitHub', 'https://github.com/clash-verge-rev/clash-verge-rev/releases')
+                app(
+                    'Clash Verge',
+                    false,
+                    'apple',
+                    'GitHub',
+                    'https://github.com/clash-verge-rev/clash-verge-rev/releases'
+                )
             ]
         },
         ios: {
@@ -183,9 +225,27 @@ const config = {
             svgIconKey: 'apple',
             apps: [
                 app('Happ', true, 'apple', 'App Store', 'https://apps.apple.com/app/id6504287215'),
-                app('Stash', false, 'apple', 'App Store', 'https://apps.apple.com/app/id1596063349'),
-                app('Streisand', false, 'apple', 'App Store', 'https://apps.apple.com/app/id6450534064'),
-                app('Shadowrocket', false, 'apple', 'App Store', 'https://apps.apple.com/app/id932747118')
+                app(
+                    'Stash',
+                    false,
+                    'apple',
+                    'App Store',
+                    'https://apps.apple.com/app/id1596063349'
+                ),
+                app(
+                    'Streisand',
+                    false,
+                    'apple',
+                    'App Store',
+                    'https://apps.apple.com/app/id6450534064'
+                ),
+                app(
+                    'Shadowrocket',
+                    false,
+                    'apple',
+                    'App Store',
+                    'https://apps.apple.com/app/id932747118'
+                )
             ]
         },
         android: {
@@ -193,18 +253,43 @@ const config = {
             svgIconKey: 'android',
             apps: [
                 app('FlClashX', false, 'android', 'GitHub', 'https://github.com/chen08209/FlClash'),
-                app('Clash Meta', false, 'android', 'GitHub', 'https://github.com/MetaCubeX/ClashMetaForAndroid/releases'),
-                app('Happ', true, 'android', 'Google Play', 'https://play.google.com/store/apps/details?id=com.happproxy'),
-                app('v2rayNG', false, 'android', 'GitHub', 'https://github.com/2dust/v2rayNG/releases')
+                app(
+                    'Clash Meta',
+                    false,
+                    'android',
+                    'GitHub',
+                    'https://github.com/MetaCubeX/ClashMetaForAndroid/releases'
+                ),
+                app(
+                    'Happ',
+                    true,
+                    'android',
+                    'Google Play',
+                    'https://play.google.com/store/apps/details?id=com.happproxy'
+                ),
+                app(
+                    'v2rayNG',
+                    false,
+                    'android',
+                    'GitHub',
+                    'https://github.com/2dust/v2rayNG/releases'
+                )
             ]
         },
         linux: {
             displayName: text('Linux', 'Linux'),
             svgIconKey: 'download',
             apps: [
-                app('FlClashX', false, 'download', 'GitHub', 'https://github.com/chen08209/FlClash'),
+                app('INCY', true, 'download', 'GitHub', 'https://incy.app'),
+                app(
+                    'FlClashX',
+                    false,
+                    'download',
+                    'GitHub',
+                    'https://github.com/chen08209/FlClash'
+                ),
                 app('Koala Clash', false, 'download', 'GitHub', 'https://github.com/koalaclash'),
-                app('Clash Verge', false, 'download', 'GitHub', 'https://github.com/clash-verge-rev/clash-verge-rev/releases')
+                app('Prizrak-Box', false, 'download', 'GitHub', 'https://github.com/prizrak-box')
             ]
         }
     }
