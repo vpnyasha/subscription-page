@@ -2,22 +2,19 @@ import '@mantine/core/styles.layer.css'
 import '@mantine/notifications/styles.layer.css'
 import '@mantine/nprogress/styles.layer.css'
 import '@gfazioli/mantine-spinner/styles.css'
-
+import './fonts.css'
 import './global.css'
-import './shared/constants/theme/bento/bento.css'
-
-import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
 import { DirectionProvider, MantineProvider } from '@mantine/core'
-import { enableMainThreadBlocking } from 'ios-vibrator-pro-max'
-import { NavigationProgress } from '@mantine/nprogress'
-import { Notifications } from '@mantine/notifications'
-import { ModalsProvider } from '@mantine/modals'
 import { useMediaQuery } from '@mantine/hooks'
+import { ModalsProvider } from '@mantine/modals'
+import { Notifications } from '@mantine/notifications'
+import { NavigationProgress } from '@mantine/nprogress'
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
+import { enableMainThreadBlocking } from 'ios-vibrator-pro-max'
 
-import { bentoCssVariablesResolver, bentoTheme } from '@shared/constants/theme/bento'
-import { getActiveThemeName, kimikoCssVariablesResolver, theme } from '@shared/constants'
-import { initDayjs } from '@shared/utils/time-utils'
+import { kimikoCssVariablesResolver, theme } from '@shared/constants'
 import { useSmoothScroll } from '@shared/hooks'
+import { initDayjs } from '@shared/utils/time-utils'
 
 import { Router } from './app/router/router'
 
@@ -32,22 +29,13 @@ export function App() {
 
     useSmoothScroll()
 
-    /*
-     * Тему выбрал инлайновый скрипт в index.html ещё до загрузки бандла (по
-     * суффиксу username, см. shared/constants/theme/variant.ts), здесь она
-     * только читается. В течение жизни страницы не меняется.
-     */
-    const isBento = getActiveThemeName() === 'p'
-
     return (
         <DirectionProvider>
             <MantineProvider
-                cssVariablesResolver={
-                    isBento ? bentoCssVariablesResolver : kimikoCssVariablesResolver
-                }
+                cssVariablesResolver={kimikoCssVariablesResolver}
                 defaultColorScheme="light"
                 forceColorScheme="light"
-                theme={isBento ? bentoTheme : theme}
+                theme={theme}
             >
                 <ModalsProvider>
                     {/*

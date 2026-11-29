@@ -1,25 +1,29 @@
-import { Image, Stack, Text } from '@mantine/core'
-import { useEffect, useState } from 'react'
+import { Button, Image, Stack, Text } from '@mantine/core'
+import { modals } from '@mantine/modals'
+import { IconCopy } from '@tabler/icons-react'
+import { useEffect, useMemo, useState } from 'react'
 import { renderSVG } from 'uqr'
 
 import {
     INSTALL_ANCHOR_ID,
+    KIMIKO_BOT_URL,
     QR_CODE_COLORS,
     showCopyNotification,
     stripThemeSuffix
 } from '@shared/constants'
-import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
-import { formatDate, isIndefiniteExpiration } from '@shared/utils/config-parser'
-import { useSubscription } from '@entities/subscription-info-store'
 import { scrollToElement, useTranslation } from '@shared/hooks'
-import { useAppConfig } from '@entities/app-config-store'
-import { openDimmedModal } from '@shared/utils/dim-modal'
+import { formatDate, isIndefiniteExpiration } from '@shared/utils/config-parser'
+import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
 import { copyText } from '@shared/utils/copy-text'
+import { openDimmedModal } from '@shared/utils/dim-modal'
 import { vibrate } from '@shared/utils/vibrate'
 
+import { useAppConfig } from '@entities/app-config-store'
+import { useSubscription } from '@entities/subscription-info-store'
+
+import classes from './subscription-info-hero.module.css'
 import { DAY_MS, getSubscriptionState, HOUR_MS, MINUTE_MS } from './subscription-info-hero.state'
 import { formatNearMoment, getHeroTexts } from './subscription-info-hero.texts'
-import classes from './subscription-info-hero.module.css'
 
 export type TBadgeTone = 'expired' | 'muted' | 'ok' | 'warning'
 
@@ -30,9 +34,10 @@ export interface IHeadlineParts {
 }
 
 /**
- * Всё, что блок подписки знает о подписке, — без разметки. Им пользуются оба
- * вида блока: обычный (карточка) и «Бенто» (плитки), поэтому тексты, пороги и
- * действия у них не расходятся.
+ * Всё, что верх страницы знает о подписке, — без разметки. Хук зовёт страница
+ * один раз и раздаёт результат карточке статуса, строке Telegram и «Другим
+ * способам»: тексты, пороги и действия у них не расходятся, а раскладка
+ * страницы (одна колонка у истёкшей) решается по тому же состоянию.
  */
 export function useSubscriptionHero() {
     const { t, currentLang, baseTranslations } = useTranslation()
@@ -70,10 +75,7 @@ export function useSubscriptionHero() {
      * Склонение числительного берёт Intl: он знает правила CLDR и покрывает все
      * ветки русского — «1 час», «2 часа», «5 часов», «21 час», «22 часа».
      */
-    const formatUnitParts = (
-        value: number,
-        unit: 'day' | 'hour' | 'minute'
-    ): IHeadlineParts => {
+    const formatUnitParts = (value: number, unit: 'day' | 'hour' | 'minute'): IHeadlineParts => {
         const parts = new Intl.NumberFormat(currentLang, {
             style: 'unit',
             unit,
@@ -127,18 +129,30 @@ export function useSubscriptionHero() {
      * Дата подменяется временем, когда до срока меньше суток: «11 августа 2026»
      * в день окончания — это сегодняшнее число, строка не сообщает ничего.
      */
+    const nearMoment = formatNearMoment(user.expiresAt, currentLang, texts)
+
     const expiresValue = (() => {
         if (state.isUnlimited || isIndefiniteExpiration(user.expiresAt)) {
             return t(baseTranslations.indefinitely)
         }
 
-        return (
-            formatNearMoment(user.expiresAt, currentLang, texts) ??
-            formatDate(user.expiresAt, currentLang, baseTranslations)
-        )
+        return nearMoment ?? formatDate(user.expiresAt, currentLang, baseTranslations)
     })()
 
+    /*
+     * Крупная строка карточки — срок: «до 28 декабря», а в пределах
+     * вчера—завтра просто «сегодня в 19:40» (предлог там лишний).
+     */
+    const expiresLine =
+        nearMoment === null && !state.isUnlimited && !isIndefiniteExpiration(user.expiresAt)
+            ? texts.until.replace('{date}', expiresValue)
+            : expiresValue
+
     const isTrafficUnlimited = user.trafficLimit === '0'
+
+    const trafficLine = isTrafficUnlimited
+        ? `${texts.traffic} ${user.trafficUsed} · ${texts.noLimit}`
+        : `${texts.traffic} ${user.trafficUsed} ${texts.trafficOf.replace('{limit}', user.trafficLimit)}`
 
     const trafficValue = isTrafficUnlimited
         ? `${user.trafficUsed} / ∞`
@@ -183,38 +197,79 @@ export function useSubscriptionHero() {
         if (target) scrollToElement(target)
     }
 
+    const handleCopyId = async () => {
+        vibrate('drop')
+
+        if (!(await copyText(displayName))) return
+
+        showCopyNotification(texts.idCopied, displayName)
+    }
+
+    /** QR ссылки картинкой: на ПК он стоит прямо на странице, на телефоне — в шторке. */
+    const qrDataUrl = useMemo(
+        () =>
+            `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(subscriptionUrl, QR_CODE_COLORS))}`,
+        [subscriptionUrl]
+    )
+
+    /*
+     * Шторка снизу — это та же модалка Mantine (openDimmedModal держит
+     * затемнение фильтром на #root, см. dim-modal), только прижатая к низу
+     * экрана классами sheet*. Своё fixed-окно у нижнего края тинтило бы бар
+     * Safari, а модалка в закрытом виде размонтирована.
+     */
     const handleShowQr = () => {
         vibrate('tap')
 
-        const qrCode = renderSVG(subscriptionUrl, QR_CODE_COLORS)
-
-        openDimmedModal({
-            centered: true,
+        const modalId = openDimmedModal({
             title: t(baseTranslations.getLink),
             classNames: {
-                content: classes.modalContent,
-                header: classes.modalHeader,
-                title: classes.modalTitle
+                inner: classes.sheetInner,
+                content: classes.sheetContent,
+                header: classes.sheetHeader,
+                title: classes.sheetTitle,
+                body: classes.sheetBody
             },
+            transitionProps: { transition: 'slide-up', duration: 220 },
             children: (
-                <Stack align="center">
-                    <Image
-                        src={`data:image/svg+xml;utf8,${encodeURIComponent(qrCode)}`}
-                        style={{ borderRadius: 'var(--mantine-radius-md)' }}
-                    />
-                    <Text c="var(--mantine-color-text)" fw={600} size="lg" ta="center">
+                <Stack gap="sm">
+                    <Text c="dimmed" size="sm">
                         {t(baseTranslations.scanQrCode)}
                     </Text>
+                    <Image alt="QR" className={classes.qr} src={qrDataUrl} />
                     <Text c="dimmed" size="sm" ta="center">
                         {t(baseTranslations.scanQrCodeDescription)}
                     </Text>
+                    <div className={classes.sublink}>{subscriptionUrl}</div>
+                    <Button
+                        color="kimiko"
+                        fullWidth
+                        leftSection={<IconCopy size={18} />}
+                        onClick={() => {
+                            void handleCopy()
+                            modals.close(modalId)
+                        }}
+                        size="md"
+                        variant="filled"
+                    >
+                        {texts.copyLink}
+                    </Button>
                 </Stack>
             )
         })
     }
 
+    /** Подключаться есть к чему: подписка не истекла и не выключена. */
+    const canConnect = state.kind !== 'expired'
+
     return {
         badge,
+        botUrl: KIMIKO_BOT_URL,
+        canConnect,
+        expiresLine,
+        handleCopyId,
+        qrDataUrl,
+        trafficLine,
         displayName,
         expiresValue,
         handleConnect,

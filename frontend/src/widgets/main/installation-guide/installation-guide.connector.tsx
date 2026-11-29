@@ -1,9 +1,4 @@
 import {
-    TSubscriptionPageAppConfig,
-    TSubscriptionPageButtonConfig,
-    TSubscriptionPagePlatformKey
-} from '@remnawave/subscription-page-types'
-import {
     Box,
     Button,
     ButtonVariant,
@@ -14,22 +9,27 @@ import {
     Title,
     UnstyledButton
 } from '@mantine/core'
+import {
+    TSubscriptionPageAppConfig,
+    TSubscriptionPageButtonConfig,
+    TSubscriptionPagePlatformKey
+} from '@remnawave/subscription-page-types'
 import { IconCheck, IconSelector } from '@tabler/icons-react'
-import { useState } from 'react'
 import clsx from 'clsx'
+import { useState } from 'react'
 
-import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
-import { useSubscription } from '@entities/subscription-info-store'
-import { getIconFromLibrary } from '@shared/utils/config-parser'
-import { TemplateEngine } from '@shared/utils/template-engine'
-import { useAppConfig } from '@entities/app-config-store'
-import { getActiveThemeName, showCopyNotification } from '@shared/constants'
-import { copyText } from '@shared/utils/copy-text'
-import { vibrate } from '@shared/utils/vibrate'
+import { showCopyNotification } from '@shared/constants'
 import { useTranslation } from '@shared/hooks'
+import { getIconFromLibrary } from '@shared/utils/config-parser'
+import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
+import { copyText } from '@shared/utils/copy-text'
+import { TemplateEngine } from '@shared/utils/template-engine'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useAppConfig } from '@entities/app-config-store'
+import { useSubscription } from '@entities/subscription-info-store'
 
 import { IBlockRendererProps } from './components/blocks/renderer-block.interface'
-import { InstallationGuideBento } from './installation-guide-bento'
 import classes from './installation-guide.module.css'
 
 export type TBlockVariant = 'accordion' | 'cards' | 'minimal' | 'timeline'
@@ -163,28 +163,6 @@ export const InstallationGuideConnector = (props: IProps) => {
     }
 
     const getIcon = (iconKey: string) => getIconFromLibrary(iconKey, svgLibrary)
-
-    /* «Бенто» (суффикс -p у username): та же логика, своя разметка. */
-    if (getActiveThemeName() === 'p') {
-        return (
-            <InstallationGuideBento
-                apps={platformApps}
-                currentLang={currentLang}
-                fallbackTitle={t(baseTranslations.installationGuideHeader)}
-                getIcon={getIcon}
-                onAppSelect={setSelectedAppIndex}
-                onButtonClick={handleButtonClick}
-                onPlatformSelect={(value) => {
-                    setSelectedPlatform(value)
-                    setSelectedAppIndex(0)
-                }}
-                platforms={availablePlatforms}
-                selectedAppIndex={selectedAppIndex}
-                selectedPlatform={selectedPlatform}
-                t={t}
-            />
-        )
-    }
 
     return (
         <Card p={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }} radius="lg">

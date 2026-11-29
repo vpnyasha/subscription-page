@@ -1,42 +1,13 @@
 /*
- * Kimiko — базовое оформление страницы.
- * Палитра и токены живут в shared/constants/theme, здесь только раскладка фона,
- * шапки и декоративного слоя.
+ * Kimiko — базовое оформление страницы, тема «Тёплая бумага» (как мини-апа).
+ * Палитра и токены живут в shared/constants/theme, здесь только холст,
+ * полосы для баров Safari и мелкие глобальные правила.
  */
 
 :root {
-    /*
-     * Декоративные фигуры по краям экрана. Положите свои PNG с прозрачностью
-     * в frontend/public/assets/decor/ и при необходимости поправьте пути.
-     * Чтобы полностью отключить декор — задайте обеим переменным значение none.
-     */
-    --kimiko-decor-left: url('/assets/decor/left.webp');
-    --kimiko-decor-right: url('/assets/decor/right.webp');
-
-    /*
-     * Фигуры прижаты к краям и низу, лишнее срезается границами экрана.
-     * Ширина взята с запасом относительно пропорций картинок, чтобы размер
-     * задавала высота: left ≈ 0.66, right ≈ 0.71 от высоты.
-     */
-    --kimiko-decor-left-width: min(32vw, 500px);
-    --kimiko-decor-right-width: min(34vw, 540px);
-    /* Фигуры занимают низ экрана, верхние ~20vh отданы орнаменту. */
-    --kimiko-decor-height: 80vh;
-    --kimiko-decor-offset: -30px;
-
-    /*
-     * Фигуры рисуются в полную силу. Значения оставлены переменными: если
-     * иллюстрация начнёт перетягивать внимание, её приглушают здесь, не трогая
-     * разметку — например saturate(0.6) и opacity 0.55.
-     */
-    --kimiko-decor-left-opacity: 1;
-    --kimiko-decor-left-filter: brightness(1.07) saturate(0.95);
-    --kimiko-decor-right-opacity: 1;
-    --kimiko-decor-right-filter: none;
-
-    /* Отступ от шапки до первой карточки и зазор между карточками. */
-    --kimiko-content-top: var(--mantine-spacing-xl);
-    --kimiko-stack-gap: var(--mantine-spacing-xl);
+    /* Отступ от шапки до первого блока и зазор между блоками. */
+    --kimiko-content-top: var(--mantine-spacing-xs);
+    --kimiko-stack-gap: var(--mantine-spacing-md);
 }
 
 html,
@@ -49,99 +20,42 @@ body {
     /* Серый прямоугольник, которым мобильные браузеры вспыхивают по тапу.
        Свои состояния нажатия есть у кнопок, эта подсветка только мешает. */
     -webkit-tap-highlight-color: transparent;
-
-    /* Декор уходит за край экрана — не даём ему растянуть страницу вбок. */
     overflow-x: clip;
+}
+
+body {
+    font-feature-settings: 'cv11', 'ss01';
 }
 
 #root {
     min-height: 100svh;
 }
 
-/*
- * СЕНСОРНЫЕ УСТРОЙСТВА. Фоновые фигуры по краям (fixed) на узком экране не
- * помещаются — их роль берут маленькие фигуры в углу карточки подписки
- * (см. subscription-info-hero.module.css).
- *
- * Условие не только по ширине: планшет в ландшафте шире 1100px, но ведёт себя
- * так же.
- */
-@media (max-width: 1100px), (hover: none) and (pointer: coarse) {
-    body::before,
-    body::after {
-        display: none;
-    }
-
-    /*
-     * На телефоне подложка едет вместе со страницей, а не стоит экраном на
-     * месте — при прокрутке открываются новые части рисунка. Фиксированный
-     * слой при этом не нужен.
-     *
-     * Картинка висит на html, а не на #root: тот кончается вместе с контентом,
-     * и ниже последней карточки оставалась полоса сплошного цвета. Фон html
-     * красит весь холст, включая её.
-     */
-    html {
-        background: var(--mantine-color-body) url('/assets/decor/background-mobile.webp')
-            no-repeat center top / cover;
-    }
-
-    /* Иначе заливка body закроет картинку: он лежит поверх html и растянут
-       на весь контент. */
-    body {
-        background: transparent;
-    }
-
-    .animated-background {
-        display: none;
-    }
+.num {
+    font-variant-numeric: tabular-nums;
 }
 
 /*
- * Полоса прогресса навигации живёт в портале как fixed; top: 0 — то есть у
- * самого края, где Safari 26 ищет тинт верхнего бара. В покое Mantine прячет её
- * через opacity: 0, но этого мало: скрытый таким образом оверлей браузер всё
- * равно сэмплит, и бар перестаёт быть стеклянным. Убираем её из отрисовки
- * целиком, пока идёт не навигация (класс задан в app.tsx).
+ * NavigationProgress висит в портале как fixed; top: 0 и в покое лишь
+ * opacity: 0 — Safari 26 всё равно берёт из него тинт статус-бара. Прячем
+ * совсем, пока полоса не смонтирована (см. CLAUDE.md, «iOS 26 Safari»).
  */
 .nav-progress:not([data-mounted]) {
     display: none;
 }
 
-/*
- * Полоса прокрутки. Системная светло-серая с плотным треком резала кремовый
- * фон, поэтому трек убран совсем, а ползунок сделан узким и полупрозрачным —
- * прозрачная рамка с background-clip даёт ему воздух по краям, иначе на тонкой
- * полосе он выглядит как линия.
- *
- * scrollbar-width/-color понимают Firefox и свежие WebKit/Blink,
- * ::-webkit-scrollbar — Safari и Chrome постарше; правила дублируют друг друга.
- */
 html {
     scrollbar-width: thin;
     scrollbar-color: var(--kimiko-border-strong) transparent;
-
-    /*
-     * Плавная прокрутка для переходов по якорям и программных scrollTo.
-     * Колесо и свайп остаются системными: перехватывать их скриптом на iOS
-     * нельзя — там прокруткой управляет браузер, и вместе с ней ездят бары.
-     */
     scroll-behavior: smooth;
 }
 
-/* Уважаем системную настройку «уменьшить движение». */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
     }
 }
 
-/*
- * Пока страницу ведёт Lenis (см. useSmoothScroll), нативное сглаживание нужно
- * выключить — иначе браузер и скрипт тянут прокрутку каждый в свою сторону и
- * она дёргается. Правила те же, что в lenis.css, но отдельный файл ради двух
- * строк не подключаем. Класс вешает сама библиотека.
- */
 html.lenis-smooth {
     scroll-behavior: auto;
 }
@@ -167,7 +81,7 @@ html.lenis-stopped {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--kimiko-accent);
+    background-color: var(--kimiko-text-muted);
 }
 
 ::-webkit-scrollbar-corner {
@@ -175,191 +89,29 @@ html.lenis-stopped {
 }
 
 /*
- * Свечение у нижней кромки: страница растворяется в свету, а фигуры по краям
- * не обрываются жёстко по низу экрана. Только для мыши — на телефоне фигур
- * внизу нет, и гасить там нечего.
- *
- * Псевдоэлемент #root освободился, когда пустышки сэмплинга переехали на html.
- */
-@media (min-width: 1101px) and (hover: hover) {
-    #root::after {
-        content: '';
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 24vh;
-
-        /* Ниже пустышек сэмплинга (300), но выше карточек: свет ложится
-           поверх страницы, иначе фигуры остались бы резать нижний край. */
-        z-index: 250;
-        pointer-events: none;
-        background: linear-gradient(
-            to top,
-            rgb(255 255 255 / 78%) 0%,
-            rgb(255 255 255 / 42%) 38%,
-            rgb(255 255 255 / 0%) 100%
-        );
-    }
-}
-
-/* Декор рисуется под контентом и не перехватывает клики. */
-body::before,
-body::after {
-    content: '';
-    position: fixed;
-    bottom: 0;
-
-    /* Выше слоя подложки (.animated-background), но ниже контента. */
-    z-index: 1;
-    height: var(--kimiko-decor-height);
-    pointer-events: none;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-
-body::before {
-    left: var(--kimiko-decor-offset);
-    width: var(--kimiko-decor-left-width);
-    opacity: var(--kimiko-decor-left-opacity);
-    filter: var(--kimiko-decor-left-filter);
-    background-image: var(--kimiko-decor-left);
-    background-position: bottom left;
-}
-
-body::after {
-    right: var(--kimiko-decor-offset);
-    width: var(--kimiko-decor-right-width);
-    opacity: var(--kimiko-decor-right-opacity);
-    filter: var(--kimiko-decor-right-filter);
-    background-image: var(--kimiko-decor-right);
-    background-position: bottom right;
-}
-
-@media (max-width: 1400px) {
-    :root {
-        --kimiko-decor-height: 70vh;
-        --kimiko-decor-left-width: min(26vw, 330px);
-        --kimiko-decor-right-width: min(26vw, 330px);
-    }
-}
-
-/*
- * На узком экране обе фигуры не помещаются: показываем одну, выбранную при
- * загрузке (см. root.layout.tsx), уменьшенную и прижатую к своему краю.
- */
-@media (max-width: 1100px) {
-    :root {
-        --kimiko-decor-height: 62svh;
-        --kimiko-decor-left-width: min(62vw, 340px);
-        --kimiko-decor-offset: -40px;
-        --kimiko-decor-right-width: min(62vw, 340px);
-
-        /* Колонка занимает почти всю ширину, поэтому фигуру видно только
-           сквозь карточки — делаем их заметно прозрачнее. */
-        --kimiko-surface: rgba(242, 238, 231, 0.62);
-        --kimiko-surface-raised: rgba(247, 244, 239, 0.45);
-
-        /* Один шаг отступа на весь телефон: столько же сверху и по бокам. */
-        --kimiko-content-top: var(--mantine-spacing-md);
-        --kimiko-stack-gap: var(--mantine-spacing-md);
-    }
-}
-
-/*
- * Подложка вынесена на отдельный фиксированный слой вместо
- * background-attachment: fixed на body: в мобильных браузерах он либо не
- * работает, либо перерисовывается при каждом движении панели адреса.
- * Высота в lvh, чтобы слой перекрывал экран и при спрятанной панели.
+ * Запасная заливка холста. Фона-картинки больше нет, слой остался ради
+ * fixed-подложки под оверлеями на широком экране; на телефоне он скрыт —
+ * fixed-слои у краёв трогают тинт баров Safari.
  */
 .animated-background {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    /* С запасом: слой должен доставать под стеклянные бары Safari, иначе под
-       ними видно пустоту вместо фона. */
-    height: calc(100lvh + 15vh);
+    inset: 0;
     pointer-events: none;
     z-index: 0;
-
-    /*
-     * Заливка задана намеренно. Это единственный элемент в полосе ~4px от верха
-     * вьюпорта, то есть ровно тот, по которому Safari 26 красит верхний бар:
-     * прозрачный давал белую полосу, а с этим цветом бар кремовый. Значение
-     * совпадает с верхней кромкой картинки (#e5d9cf), поэтому стыка не видно.
-     *
-     * Саму картинку рисует абсолютный ребёнок — её браузер не сэмплит.
-     */
     background-color: var(--mantine-color-body);
-
-    /*
-     * Без transform: translateZ(0). Он поднимал слой в отдельный композитный
-     * слой, но на iOS такой fixed при инерционном скролле перерисовывается с
-     * задержкой и заметно плывёт за страницей, догоняя её после остановки.
-     */
 }
 
-.animated-background::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('/assets/decor/background.webp') no-repeat center center / cover;
-}
-
-/*
- * На телефоне подложка своя, нарисованная под вертикальный экран: широкую
- * обрезало бы по бокам, и от рисунка оставалась бы пустая середина. Позиция
- * center top — низ уходит за край экрана, а светлый верх остаётся под шапкой.
- *
- * Правило стоит после базового: специфичность у них одинаковая, и медиазапрос
- * выше по файлу просто проиграл бы.
- */
 @media (max-width: 1100px), (hover: none) and (pointer: coarse) {
-    .animated-background::before {
-        background-image: url('/assets/decor/background-mobile.webp');
-        background-position: center top;
+    .animated-background {
+        display: none;
     }
 }
 
-/* Шапка живёт внутри того же контейнера, что и карточки, поэтому её края
-   совпадают с ними, а не растягиваются на всю колонку.
-
-   Ведёт себя тоже как карточка: обычный блок в потоке, уезжает вместе со
-   страницей. relative — только чтобы абсолютному ::before было от чего
-   считаться, без него он растянулся бы на весь контейнер. */
-.header-wrapper {
-    position: relative;
-    z-index: 100;
-    border-radius: var(--mantine-radius-lg);
-    padding-block: var(--mantine-spacing-md);
-
-    /*
-     * Стекло рисует абсолютный псевдоэлемент, а сам sticky остаётся пустым.
-     * Так советуют для Safari 26, и заодно это безопаснее для самого блюра:
-     * непрозрачная заливка на родителе закрыла бы от backdrop-filter всё, что
-     * он должен размывать.
-     */
-    background: transparent;
-    isolation: isolate;
-}
-
 /*
- * Пустышка в полосе сэмплинга — то, ради чего и затевался весь разбор с
- * барами. Safari 26 ведёт себя в этой зоне (~4px от верха вьюпорта) так:
- *
- *   элемента нет вовсе          → запасной цвет корня, то есть белая полоса;
- *   элемент с background-color  → бар сплошной, этого цвета;
- *   элемент прозрачный и без backdrop-filter → бар стеклянный.
- *
- * Нужен третий случай, поэтому здесь пустой fixed-элемент: он ничего не рисует,
- * а Safari получает то, что искал, и оставляет бар прозрачным. Прозрачность
- * выписана явно, а не оставлена по умолчанию, — чтобы было видно, что это
- * решение, а не забытое свойство: поставите сюда цвет, и бар снова станет
- * сплошной плашкой.
- *
- * Высота — по зоне сэмплинга, с небольшим запасом. Псевдоэлемент висит на
- * #root, чтобы не заводить лишний узел в разметке.
+ * Полосы сэмплинга Safari 26 (см. CLAUDE.md, «iOS 26 Safari»): у верхнего и
+ * нижнего края всегда лежит прозрачный fixed-элемент без backdrop-filter —
+ * тогда бары остаются стеклянными. Заливка сделает бар плашкой, удаление —
+ * белым.
  */
 html::before,
 html::after {
@@ -368,12 +120,6 @@ html::after {
     left: 0;
     right: 0;
     height: 6px;
-
-    /* Выше всего, включая оверлей модалки (Mantine ставит ему 201): у края
-       всегда должен лежать прозрачный элемент, иначе бар перестаёт быть
-       стеклянным. Затемнение при этом никуда не девается — оверлей растянут
-       за края экрана (см. .mantine-Modal-overlay), поэтому бар размывает уже
-       затемнённую страницу, а не светлую. */
     z-index: 300;
     pointer-events: none;
     background-color: transparent;
@@ -383,45 +129,13 @@ html::before {
     top: 0;
 }
 
-/* Нижний бар тинтится так же — по своему краю, поэтому пустышка нужна с обеих
-   сторон, иначе бары выглядят по-разному. */
 html::after {
     bottom: 0;
 }
 
-/*
- * Затемнение под модалкой рисует не слой поверх страницы, а фильтр на самой
- * странице. Слой обрывался по кромке вьюпорта: документ в iOS 26 занимает весь
- * экран, а fixed-элементы считаются от visual viewport, и под барами оставался
- * незатемнённый контент. Фильтр гасит ровно то, что уже нарисовано, поэтому
- * шва нет нигде, включая зоны под барами.
- *
- * Метку ставит openDimmedModal (shared/utils/dim-modal). Пустышки сэмплинга
- * живут на html, а не на #root, именно из-за этого правила: filter создаёт
- * containing block, и fixed-потомки начали бы ездить вместе со страницей.
- */
+/* Под открытой модалкой страница приглушается и размывается. */
 body[data-kimiko-modal] #root {
-    /* Фокус держит размытие, а не темнота: при сильном затемнении страница
-       уходила в грязно-серый и бары вместе с ней. */
     filter: brightness(0.88) saturate(0.85) blur(5px);
-}
-
-/*
- * Шапку красить бессмысленно: Safari 26 сэмплит только то, что попадает в
- * ~4px от верха вьюпорта, а она прилипает на env(safe-area-inset-top) + md.
- */
-
-.header-wrapper::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    background: var(--kimiko-surface);
-    border: 1px solid var(--kimiko-border);
-    box-shadow: 0 1px 3px var(--kimiko-shadow);
 }
 
 .logo-text-highlight {

@@ -1,8 +1,6 @@
+import { Button, Card, Center, Stack, Text, Title } from '@mantine/core'
 import { TSubscriptionPageLanguageCode } from '@remnawave/subscription-page-types'
-import { Button, Card, Center, Image, Stack, Text, Title } from '@mantine/core'
-import { IconMessageChatbot } from '@tabler/icons-react'
-
-import { BRAND_LOGO_URL } from '@shared/constants'
+import { IconMessageCircle, IconShieldCheck } from '@tabler/icons-react'
 
 /**
  * Заглушка для голого домена: панель отдаёт данные подписки только по ссылке
@@ -31,17 +29,25 @@ export function SubscriptionMissingShared({ lang, supportUrl }: IProps) {
     const texts = TEXTS[lang] ?? TEXTS.en
 
     return (
-        <Center h="100%" p="md">
-            <Card maw={420} p={{ base: 'lg', sm: 'xl' }} radius="lg" w="100%">
-                <Stack align="center" gap="md">
-                    <Image
-                        alt="logo"
-                        fit="contain"
-                        src={BRAND_LOGO_URL}
-                        style={{ width: '56px', height: '56px' }}
-                    />
+        <Center p="md" pt="8vh" style={{ alignItems: 'flex-start' }}>
+            <Card maw={420} px={22} py={28} radius="lg" w="100%">
+                <Stack align="center" gap="sm">
+                    <div
+                        style={{
+                            width: 56,
+                            height: 56,
+                            borderRadius: 16,
+                            background: 'var(--kimiko-ink)',
+                            color: 'var(--kimiko-on-ink)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                        }}
+                    >
+                        <IconShieldCheck size={28} stroke={1.75} />
+                    </div>
 
-                    <Title c="var(--mantine-color-text)" order={4} ta="center">
+                    <Title c="var(--mantine-color-text)" fz={19} order={2} ta="center">
                         {texts.title}
                     </Title>
 
@@ -54,11 +60,13 @@ export function SubscriptionMissingShared({ lang, supportUrl }: IProps) {
                             color="kimiko"
                             component="a"
                             href={supportUrl}
-                            leftSection={<IconMessageChatbot size={18} />}
+                            fullWidth
+                            h={48}
+                            leftSection={<IconMessageCircle size={20} stroke={1.75} />}
                             radius="md"
                             rel="noopener noreferrer"
                             target="_blank"
-                            variant="light"
+                            variant="default"
                         >
                             {texts.support}
                         </Button>

@@ -1,12 +1,15 @@
+import { GetSubscriptionInfoByShortUuidCommand } from '@remnawave/backend-contract'
 import {
     APP_CONFIG_ROUTE_LEADING_PATH,
     SubscriptionPageRawConfigSchema
 } from '@remnawave/subscription-page-types'
-import { GetSubscriptionInfoByShortUuidCommand } from '@remnawave/backend-contract'
-import { useLayoutEffect } from 'react'
-import { Outlet } from 'react-router'
 import consola from 'consola/browser'
 import { ofetch } from 'ofetch'
+import { useLayoutEffect } from 'react'
+import { Outlet } from 'react-router'
+
+import { LoadingScreen } from '@shared/ui'
+import { SubscriptionMissingShared } from '@shared/ui/subscription-missing/subscription-missing.shared'
 
 import {
     useAppConfigNullable,
@@ -18,8 +21,6 @@ import {
     useSubscriptionInfoStoreActions,
     useSubscriptionInfoStoreInfo
 } from '@entities/subscription-info-store'
-import { SubscriptionMissingShared } from '@shared/ui/subscription-missing/subscription-missing.shared'
-import { LoadingScreen } from '@shared/ui'
 
 import classes from './root.module.css'
 
@@ -33,10 +34,6 @@ export function RootLayout() {
     const currentLang = useCurrentLang()
 
     useLayoutEffect(() => {
-        // На узком экране помещается только одна декоративная фигура —
-        // сторону выбираем при загрузке, CSS показывает соответствующую.
-        document.body.dataset.kimikoDecor = Math.random() < 0.5 ? 'left' : 'right'
-
         const subPageDiv = document.getElementById('sbpg')
 
         if (subPageDiv) {

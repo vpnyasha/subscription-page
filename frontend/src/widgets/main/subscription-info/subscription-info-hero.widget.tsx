@@ -1,194 +1,295 @@
+import { ActionIcon, Button, Image } from '@mantine/core'
 import {
-    ActionIcon,
-    Badge,
-    Button,
-    Card,
-    Group,
-    Progress,
-    Stack,
-    Text
-} from '@mantine/core'
-import { IconCopy, IconPlugConnected, IconQrcode } from '@tabler/icons-react'
+    IconArrowDown,
+    IconCheck,
+    IconChevronRight,
+    IconCopy,
+    IconExternalLink,
+    IconLink,
+    IconMessageCircle,
+    IconQrcode,
+    IconSend
+} from '@tabler/icons-react'
 import clsx from 'clsx'
+import { ReactNode } from 'react'
 
-import { TelegramLogo } from '@shared/ui/telegram-logo'
 import { ACCOUNT_LABEL } from '@shared/constants'
 import { vibrate } from '@shared/utils/vibrate'
 
-import { useSubscriptionHero } from './use-subscription-hero'
 import classes from './subscription-info-hero.module.css'
+import { useSubscriptionHero } from './use-subscription-hero'
 
-interface IProps {
-    isMobile: boolean
+export type TSubscriptionHero = ReturnType<typeof useSubscriptionHero>
+
+interface IHeroProps {
+    hero: TSubscriptionHero
 }
 
-export const SubscriptionInfoHeroWidget = ({ isMobile }: IProps) => {
+type TBadgeClass = 'danger' | 'info' | 'neutral' | 'success' | 'warning'
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+
+/**
+ * Карточка статуса — как на главной мини-апы: бейдж и ID, крупно срок,
+ * подстрока, шкала, трафик и ОДНА главная кнопка по состоянию. Состояние
+ * решает `subscription-info-hero.state.ts`, тексты — хук.
+ */
+export const SubscriptionInfoHeroWidget = ({ hero }: IHeroProps) => {
     const {
         badge,
-        baseTranslations,
+        botUrl,
         displayName,
+        expiresLine,
         expiresValue,
         handleConnect,
-        handleCopy,
-        handleShowQr,
+        handleCopyId,
         headline,
-        hideGetLink,
         state,
         supportUrl,
-        t,
         texts,
-        trafficValue
-    } = useSubscriptionHero()
+        trafficLine
+    } = hero
 
-    /*
-     * У новичка строка «Трафик 0 / ∞» — не факт, а тот самый признак, по
-     * которому блок и переключился: показывать её значит занимать место пустым
-     * значением.
-     */
-    const rows: Array<{ label: string; value: string }> = [
-        { label: ACCOUNT_LABEL, value: displayName },
-        ...(state.kind === 'onboarding'
-            ? []
-            : [{ label: t(baseTranslations.bandwidth), value: trafficValue }]),
-        { label: t(baseTranslations.expires), value: expiresValue }
-    ]
+    const isCritical = state.kind === 'running' && state.tone === 'critical'
+
+    const badgeClass: TBadgeClass = (() => {
+        if (badge.tone === 'ok') return 'success'
+        if (badge.tone === 'muted') return 'info'
+        if (badge.tone === 'warning') return isCritical ? 'danger' : 'warning'
+        return state.isRanOut ? 'danger' : 'neutral'
+    })()
+
+    const mainButton = ((): ReactNode => {
+        const link = (label: string, href: string, icon: ReactNode) => (
+            <Button
+                className={classes.mainButton}
+                color="kimiko"
+                component="a"
+                fullWidth
+                href={href}
+                leftSection={icon}
+                onClick={() => vibrate('tap')}
+                rel="noopener noreferrer"
+                target="_blank"
+                variant="filled"
+            >
+                {label}
+            </Button>
+        )
+        const scroll = (label: string, primary: boolean) => (
+            <Button
+                className={classes.mainButton}
+                color="kimiko"
+                fullWidth
+                leftSection={<IconArrowDown size={20} stroke={1.75} />}
+                onClick={handleConnect}
+                variant={primary ? 'filled' : 'default'}
+            >
+                {label}
+            </Button>
+        )
+
+        if (state.kind === 'onboarding') return scroll(texts.connect, true)
+        if (state.kind === 'running') {
+            return state.tone === 'normal'
+                ? scroll(texts.connectDevice, false)
+                : link(texts.renew, botUrl, <IconSend size={20} stroke={1.75} />)
+        }
+        if (state.isRanOut) return link(texts.renew, botUrl, <IconSend size={20} stroke={1.75} />)
+        return link(
+            texts.support,
+            supportUrl || botUrl,
+            <IconMessageCircle size={20} stroke={1.75} />
+        )
+    })()
+
+    const tone = state.kind === 'expired' ? 'expired' : state.tone
 
     return (
-        <Card
-            className={classes.card}
-            data-tone={state.tone}
-            p={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }}
-            radius="lg"
-        >
-            <Stack gap={isMobile ? 'sm' : 'md'}>
-                <Group gap="sm" wrap="nowrap">
-                    <Text className={classes.username} fw={700} size={isMobile ? 'lg' : 'xl'}>
-                        {displayName}
-                    </Text>
-                    <Badge
-                        className={classes.badge}
-                        data-badge-tone={badge.tone}
-                        radius="sm"
-                        tt="none"
-                        variant="light"
+        <section className={classes.card} data-tone={tone}>
+            <div className={classes.top}>
+                <span className={classes.badge} data-badge={badgeClass}>
+                    {badgeClass === 'success' && <IconCheck size={14} stroke={2} />}
+                    {badge.label}
+                </span>
+                <button
+                    className={clsx(classes.idChip, 'num')}
+                    onClick={handleCopyId}
+                    title={texts.idHint}
+                    type="button"
+                >
+                    {ACCOUNT_LABEL} {displayName}
+                    <IconCopy size={16} stroke={1.75} />
+                </button>
+            </div>
+
+            {state.kind === 'onboarding' && (
+                <>
+                    <div className={clsx(classes.big, classes.compact)}>
+                        {texts.neverConnectedTitle}
+                    </div>
+                    <p className={classes.text}>{texts.neverConnectedHint}</p>
+                    {!state.isUnlimited && (
+                        <div className={clsx(classes.meta, classes.metaGap, 'num')}>
+                            {texts.subscriptionUntil.replace('{date}', expiresValue)}
+                        </div>
+                    )}
+                </>
+            )}
+
+            {state.kind === 'running' && (
+                <>
+                    <div className={clsx(classes.big, 'num')} data-critical={isCritical}>
+                        {expiresLine}
+                    </div>
+                    {!state.isUnlimited && (
+                        <>
+                            <div className={clsx(classes.sub, 'num')}>
+                                {texts.left.replace('{value}', headline)}
+                            </div>
+                            <div className={classes.meter}>
+                                <i
+                                    className={clsx(state.progress > 0 && classes.meterFilled)}
+                                    style={{ width: `${state.progress}%` }}
+                                />
+                            </div>
+                        </>
+                    )}
+                    <div
+                        className={clsx(classes.meta, state.isUnlimited && classes.metaGap, 'num')}
                     >
-                        {badge.label}
-                    </Badge>
-                </Group>
+                        {trafficLine}
+                    </div>
+                </>
+            )}
 
-                {state.kind === 'onboarding' ? (
-                    <Stack gap={6}>
-                        <Text className={clsx(classes.headline, classes.headlineCompact)}>
-                            {texts.neverConnectedTitle}
-                        </Text>
-                        <Text c="dimmed" size="sm">
-                            {texts.neverConnectedHint}
-                        </Text>
-                    </Stack>
-                ) : (
-                    <Stack gap={6}>
-                        <Text className={classes.headline}>{headline}</Text>
+            {state.kind === 'expired' && (
+                <>
+                    <div className={clsx(classes.big, classes.compact)}>{headline}</div>
+                    <p className={classes.text}>
+                        {state.isRanOut
+                            ? `${capitalize(expiresValue)}. ${texts.expiredHint}`
+                            : texts.inactiveHint}
+                    </p>
+                </>
+            )}
 
-                        {/*
-                            Заполнение не тоньше 10px: при остатке в доли процента
-                            полоса вырождалась в точку у левого края, которую легко
-                            принять за артефакт рендера. Дорожка тонируется в цвет
-                            состояния — тогда полоса читается целиком, а не одним
-                            заполнением.
-                        */}
-                        <Progress
-                            classNames={{
-                                root: classes.progressRoot,
-                                section: clsx(
-                                    classes.progressSection,
-                                    state.progress > 0 && classes.progressSectionFilled
-                                )
-                            }}
-                            radius="xl"
-                            size="sm"
-                            value={state.progress}
-                        />
-                    </Stack>
-                )}
-
-                <Stack gap={0}>
-                    {rows.map((row) => (
-                        <Group
-                            className={classes.row}
-                            gap="sm"
-                            justify="space-between"
-                            key={row.label}
-                            wrap="nowrap"
-                        >
-                            <Text c="dimmed" size="sm">
-                                {row.label}
-                            </Text>
-                            <Text className={classes.rowValue} fw={600} size="sm">
-                                {row.value}
-                            </Text>
-                        </Group>
-                    ))}
-                </Stack>
-
-                {/*
-                    У истёкшей подписки ссылка мертва: копировать и сканировать
-                    нечего, единственное осмысленное действие — продлить.
-                */}
-                {state.kind === 'expired' && supportUrl !== '' && (
-                    <Button
-                        color="kimiko"
-                        component="a"
-                        fullWidth
-                        href={supportUrl}
-                        leftSection={<TelegramLogo size={18} />}
-                        onClick={() => vibrate('tap')}
-                        radius="md"
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        variant="filled"
-                    >
-                        {state.isRanOut ? texts.renew : texts.support}
-                    </Button>
-                )}
-
-                {state.kind === 'onboarding' && (
-                    <Button
-                        color="kimiko"
-                        fullWidth
-                        leftSection={<IconPlugConnected size={18} />}
-                        onClick={handleConnect}
-                        radius="md"
-                        size="md"
-                        variant="filled"
-                    >
-                        {texts.connect}
-                    </Button>
-                )}
-
-                {state.kind !== 'expired' && !hideGetLink && (
-                    <Group gap="xs" wrap="nowrap">
-                        <Button
-                            color="kimiko"
-                            flex={1}
-                            leftSection={<IconCopy size={18} />}
-                            onClick={handleCopy}
-                            radius="md"
-                            variant="light"
-                        >
-                            {t(baseTranslations.copyLink)}
-                        </Button>
-                        <ActionIcon
-                            className={classes.qrButton}
-                            onClick={handleShowQr}
-                            radius="md"
-                            size={36}
-                            variant="default"
-                        >
-                            <IconQrcode size={18} />
-                        </ActionIcon>
-                    </Group>
-                )}
-            </Stack>
-        </Card>
+            {mainButton}
+        </section>
     )
 }
+
+/** «Открыть Kimiko в Telegram» — только когда есть к чему подключаться. */
+export const SubscriptionTelegramRow = ({ hero }: IHeroProps) => (
+    <div className={classes.list}>
+        <a
+            className={classes.item}
+            href={hero.botUrl}
+            onClick={() => vibrate('tap')}
+            rel="noopener noreferrer"
+            target="_blank"
+        >
+            <span className={classes.itemIcon}>
+                <IconSend size={20} stroke={1.75} />
+            </span>
+            <span className={classes.grow}>
+                <span className={classes.itemTitle}>{hero.texts.telegram}</span>
+                <span className={classes.itemSub}>{hero.texts.telegramHint}</span>
+            </span>
+            <IconExternalLink className={classes.chev} size={20} stroke={1.75} />
+        </a>
+    </div>
+)
+
+interface IOtherWaysProps extends IHeroProps {
+    isDesktop: boolean
+}
+
+/**
+ * «Другие способы»: ссылка и QR. На телефоне QR открывается шторкой (его
+ * некому сканировать с того же экрана), на ПК стоит прямо на странице —
+ * телефон наводят на монитор.
+ */
+export const SubscriptionOtherWays = ({ hero, isDesktop }: IOtherWaysProps) => {
+    const { handleCopy, handleShowQr, qrDataUrl, subscriptionUrl, texts } = hero
+    const shortUrl = subscriptionUrl.replace(/^https?:\/\//, '')
+
+    if (isDesktop) {
+        return (
+            <div>
+                <div className={classes.label}>{texts.otherWays}</div>
+                <div className={classes.plainCard}>
+                    <div className={classes.qrInline}>
+                        <Image alt="QR" className={classes.qrSmall} src={qrDataUrl} />
+                        <div className={classes.grow}>
+                            <div className={classes.itemTitle}>{texts.setupPhone}</div>
+                            <div className={classes.itemSub}>{texts.setupPhoneHint}</div>
+                        </div>
+                    </div>
+                    <div className={clsx(classes.sublink, classes.sublinkRow)}>
+                        <span className={classes.trunc}>{shortUrl}</span>
+                        <ActionIcon
+                            aria-label={texts.copyLink}
+                            color="gray"
+                            onClick={handleCopy}
+                            size={32}
+                            variant="subtle"
+                        >
+                            <IconCopy size={16} stroke={1.75} />
+                        </ActionIcon>
+                    </div>
+                    <Button
+                        className={classes.secondaryButton}
+                        fullWidth
+                        leftSection={<IconCopy size={20} stroke={1.75} />}
+                        onClick={handleCopy}
+                        variant="default"
+                    >
+                        {texts.copyLink}
+                    </Button>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div>
+            <div className={classes.label}>{texts.otherWays}</div>
+            <div className={classes.list}>
+                <div className={classes.item}>
+                    <span className={classes.itemIcon}>
+                        <IconLink size={20} stroke={1.75} />
+                    </span>
+                    <span className={classes.grow}>
+                        <span className={classes.itemTitle}>{texts.copyLink}</span>
+                        <span className={clsx(classes.itemSub, classes.trunc)}>{shortUrl}</span>
+                    </span>
+                    <ActionIcon
+                        aria-label={texts.copyLink}
+                        className={classes.boxedIcon}
+                        onClick={handleCopy}
+                        size={36}
+                        variant="default"
+                    >
+                        <IconCopy size={16} stroke={1.75} />
+                    </ActionIcon>
+                </div>
+                <button className={classes.item} onClick={handleShowQr} type="button">
+                    <span className={classes.itemIcon}>
+                        <IconQrcode size={20} stroke={1.75} />
+                    </span>
+                    <span className={classes.grow}>
+                        <span className={classes.itemTitle}>{texts.qr}</span>
+                        <span className={classes.itemSub}>{texts.qrHint}</span>
+                    </span>
+                    <IconChevronRight className={classes.chev} size={20} stroke={1.75} />
+                </button>
+            </div>
+        </div>
+    )
+}
+
+/** «Ссылка личная — не пересылайте её другим.» */
+export const SubscriptionPersonalNote = ({ hero }: IHeroProps) => (
+    <p className={classes.note}>{hero.texts.personalLink}</p>
+)

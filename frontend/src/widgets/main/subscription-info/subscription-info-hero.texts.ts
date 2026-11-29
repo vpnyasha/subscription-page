@@ -6,64 +6,110 @@ import dayjs from 'dayjs'
  * `shared/ui/subscription-missing`: контракт панели трогать нельзя, а тексты
  * форку нужны, поэтому они живут рядом с виджетом. Фолбэк — английский.
  */
-interface IHeroTexts {
+export interface IHeroTexts {
     connect: string
+    connectDevice: string
+    copyLink: string
+    expiredHint: string
     expiring: string
-    /** Плитки «Бенто»: подсказка под ID. */
+    help: string
+    idCopied: string
     idHint: string
-    /** Плитки «Бенто»: подпись над числом. */
+    inactiveHint: string
     left: string
     neverConnectedHint: string
     neverConnectedStatus: string
     neverConnectedTitle: string
-    /** Плитки «Бенто»: подпись кнопки QR. */
+    noLimit: string
+    otherWays: string
+    personalLink: string
     qr: string
+    qrHint: string
     renew: string
-    /** Плитки «Бенто»: подпись над статусом без числа. */
-    subscription: string
+    setupPhone: string
+    setupPhoneHint: string
+    subscriptionUntil: string
     support: string
+    telegram: string
+    telegramHint: string
     today: string
     tomorrow: string
-    /** Плитки «Бенто»: лимит под потраченным трафиком. */
+    traffic: string
     trafficOf: string
+    until: string
     yesterday: string
 }
 
 const TEXTS: Record<string, IHeroTexts> = {
     en: {
         connect: 'Connect',
+        connectDevice: 'Connect a device',
+        copyLink: 'Copy link',
+        expiredHint:
+            'Renew in Telegram — your link and app settings stay the same, nothing to reinstall.',
         expiring: 'Expiring',
+        help: 'Help',
+        idCopied: 'ID copied',
         idHint: 'Mention it when you contact support',
-        left: 'Left',
+        inactiveHint: 'Access was turned off manually. Contact support — we’ll sort it out.',
+        left: '{value} left',
         neverConnectedHint:
             'Your subscription is active, but no traffic has gone through it yet. Install the app and connect — it takes a couple of minutes.',
         neverConnectedStatus: 'Not connected',
         neverConnectedTitle: 'Let’s get you connected',
+        noLimit: 'no limit',
+        otherWays: 'Other ways',
+        personalLink: 'This link is personal — don’t share it with others.',
         qr: 'QR code',
+        qrHint: 'For another device or app',
         renew: 'Renew subscription',
-        subscription: 'Subscription',
+        setupPhone: 'Set up your phone',
+        setupPhoneHint:
+            'Scan the QR code in the app on your phone — the subscription will be added automatically.',
+        subscriptionUntil: 'Subscription until {date}',
         support: 'Contact support',
+        telegram: 'Open Kimiko in Telegram',
+        telegramHint: 'Renew your subscription and manage devices',
         today: 'today at {time}',
         tomorrow: 'tomorrow at {time}',
+        traffic: 'Traffic',
         trafficOf: 'of {limit}',
+        until: 'until {date}',
         yesterday: 'yesterday at {time}'
     },
     ru: {
         connect: 'Подключиться',
+        connectDevice: 'Подключить устройство',
+        copyLink: 'Скопировать ссылку',
+        expiredHint:
+            'Продлите в Telegram — ссылка и настройки в приложении останутся прежними, переустанавливать ничего не нужно.',
         expiring: 'Истекает',
+        help: 'Помощь',
+        idCopied: 'ID скопирован',
         idHint: 'Назовите его в поддержке',
-        left: 'Осталось',
+        inactiveHint: 'Доступ выключен вручную. Напишите в поддержку — разберёмся.',
+        left: 'осталось {value}',
         neverConnectedHint:
             'Подписка активна, но трафика через неё ещё не проходило. Установите приложение и подключитесь — это займёт пару минут.',
         neverConnectedStatus: 'Не подключено',
         neverConnectedTitle: 'Вы ещё не подключались',
+        noLimit: 'без лимита',
+        otherWays: 'Другие способы',
+        personalLink: 'Ссылка личная — не пересылайте её другим.',
         qr: 'QR-код',
+        qrHint: 'Для другого устройства или приложения',
         renew: 'Продлить подписку',
-        subscription: 'Подписка',
+        setupPhone: 'Настроить телефон',
+        setupPhoneHint: 'Отсканируйте QR-код в приложении на телефоне — подписка добавится сама.',
+        subscriptionUntil: 'Подписка до {date}',
         support: 'Написать в поддержку',
+        telegram: 'Открыть Kimiko в Telegram',
+        telegramHint: 'Продлить подписку и управлять устройствами',
         today: 'сегодня в {time}',
         tomorrow: 'завтра в {time}',
+        traffic: 'Трафик',
         trafficOf: 'из {limit}',
+        until: 'до {date}',
         yesterday: 'вчера в {time}'
     }
 }

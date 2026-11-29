@@ -1,173 +1,368 @@
 /*
- * Главная карточка страницы: акцентная рамка горит постоянно, а не только под
- * курсором, — она выделяет блок подписки среди остальных карточек.
- *
- * Цвет состояния объявлен один раз на карточке и растекается по заголовку,
- * шкале и бейджу: производные (--state-soft, --state-track) считаются лениво,
- * поэтому переопределения ниже по data-tone подхватываются ими сами.
+ * Верх страницы в стиле «Тёплой бумаги» (макет design/subpage-warm-mockup.html):
+ * карточка статуса, строка Telegram, «Другие способы», QR-шторка. Цвета — только
+ * токены --kimiko-* (резолвер темы), числами здесь ничего не задаётся.
  */
-.card.card {
-    --state: var(--kimiko-state-ok);
-    --state-soft: color-mix(in srgb, var(--state) 14%, transparent);
-    --state-track: color-mix(in srgb, var(--state) 20%, var(--kimiko-track));
 
-    border: 2px solid var(--mantine-color-kimiko-3);
+/* ── Карточка статуса ── */
+.card {
+    background: var(--kimiko-surface);
+    border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-sheet);
+    padding: 20px 18px 18px;
 }
 
-.card.card[data-tone='warning'] {
-    --state: var(--kimiko-state-warning);
+.card[data-tone='warning'] {
+    border-color: var(--kimiko-warning-border);
 }
 
-.card.card[data-tone='critical'],
-.card.card[data-tone='expired'] {
-    --state: var(--kimiko-state-critical);
+.card[data-tone='critical'] {
+    border-color: var(--kimiko-danger-border);
 }
 
-/* Только для мыши: на тач-экране :hover залипает после тапа. */
-@media (hover: hover) {
-    .card.card:hover {
-        border-color: var(--mantine-color-kimiko-4);
-    }
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-/*
- * На узком экране большая фигура на фоне не читается, поэтому она выглядывает
- * из правого верхнего угла карточки подписки. Правило висит на самой карточке,
- * а не на порядковом номере: при скрытом блоке подписки фигура иначе уезжала бы
- * на «Установку». Сторона выбирается при загрузке (root.layout.tsx), поэтому
- * фигуры сменяют друг друга от захода к заходу.
- */
-@media (max-width: 1100px) {
-    .card.card::after {
-        background-image:
-            url('/assets/decor/right.webp'), url('/assets/decor/flower.svg'),
-            url('/assets/decor/dots.svg'), url('/assets/decor/cross.svg'),
-            url('/assets/decor/spark.svg');
-        background-position:
-            right 28px top -12px,
-            right 14px bottom 12px,
-            right 18px top 14px,
-            left 16px bottom 16px,
-            left 22px top 14px;
-        background-size:
-            auto 132px,
-            20px 20px,
-            16px 16px,
-            9px 9px,
-            11px 11px;
-    }
-
-    :global(body[data-kimiko-decor='left']) .card.card::after {
-        background-image:
-            url('/assets/decor/left-flip.webp'), url('/assets/decor/flower.svg'),
-            url('/assets/decor/dots.svg'), url('/assets/decor/cross.svg'),
-            url('/assets/decor/spark.svg');
-    }
-}
-
-.username {
-    color: var(--mantine-color-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
     white-space: nowrap;
+    border: 1px solid var(--kimiko-border);
+    background: var(--kimiko-muted);
+    color: var(--kimiko-text-muted);
 }
 
-/* Главное число блока: масштабируется от ширины экрана, но не мельче 30px. */
-.headline {
-    color: var(--mantine-color-text);
-    font-family: var(--mantine-font-family-headings);
-    font-size: clamp(1.9rem, 7vw, 2.8rem);
-    font-weight: 700;
+.badge[data-badge='success'] {
+    background: var(--kimiko-success-surface);
+    border-color: var(--kimiko-success-border);
+    color: var(--kimiko-success);
+}
+
+.badge[data-badge='warning'] {
+    background: var(--kimiko-warning-surface);
+    border-color: var(--kimiko-warning-border);
+    color: var(--kimiko-warning);
+}
+
+.badge[data-badge='danger'] {
+    background: var(--kimiko-danger-surface);
+    border-color: var(--kimiko-danger-border);
+    color: var(--kimiko-danger);
+}
+
+.badge[data-badge='info'] {
+    background: var(--kimiko-info-surface);
+    border-color: var(--kimiko-info-border);
+    color: var(--kimiko-info);
+}
+
+.idChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    margin: -3px -6px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    color: var(--kimiko-text-muted);
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .idChip:hover {
+        background: var(--kimiko-muted);
+        color: var(--kimiko-text);
+    }
+}
+
+.big {
+    font-family: var(--kimiko-font-display);
+    font-weight: 600;
+    font-size: 30px;
     line-height: 1.1;
-    letter-spacing: -0.02em;
-}
-
-/*
- * На тревожных порогах краснеет и заголовок: раньше полоса была красной, а
- * «3 часа» рядом с ней оставались чёрными — глаз читал число как обычный факт.
- */
-.card[data-tone='critical'] .headline,
-.card[data-tone='expired'] .headline {
-    color: var(--state);
-}
-
-/* Не число, а фраза — с крупным кеглем она ломается на три строки. */
-.headlineCompact {
-    font-size: clamp(1.35rem, 4.6vw, 1.7rem);
     letter-spacing: -0.01em;
+    margin: 10px 0 4px;
+    color: var(--kimiko-text);
 }
 
-.badge.badge {
-    background: var(--state-soft);
-    border: none;
-    color: var(--state);
+.big.compact {
+    font-size: 25px;
 }
 
-/* «Не подключено» — не тревога и не успех: состояние без окраски. */
-.badge.badge[data-badge-tone='muted'] {
+.big[data-critical='true'] {
+    color: var(--kimiko-danger);
+}
+
+.sub {
+    font-weight: 500;
+    color: var(--kimiko-success);
+}
+
+.card[data-tone='warning'] .sub {
+    color: var(--kimiko-warning);
+}
+
+.card[data-tone='critical'] .sub {
+    color: var(--kimiko-danger);
+}
+
+.text {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--kimiko-text-muted);
+}
+
+.meter {
+    height: 6px;
+    border-radius: 999px;
     background: var(--kimiko-track);
-    color: var(--mantine-color-dimmed);
+    overflow: hidden;
+    margin: 14px 0 6px;
 }
 
-.badge.badge[data-badge-tone='warning'] {
-    background: color-mix(in srgb, var(--kimiko-state-warning) 14%, transparent);
-    color: var(--kimiko-state-warning);
+.meter > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--kimiko-state-ok);
+    transition: width 0.5s var(--kimiko-ease);
 }
 
-/* Без дорожки полоса читается как подчёркивание, а не как индикатор. */
-.progressRoot {
-    background: var(--state-track);
-}
-
-.progressSection.progressSection {
-    background-color: var(--state);
-}
-
-/*
- * Минимум заполнения. При остатке в доли процента (три часа от месячной
- * подписки — это 0,4%) полоса вырождалась в точку у левого края: её принимали
- * за артефакт рендера, а не за индикатор. Класс вешается только при value > 0,
- * иначе у истёкшей подписки торчал бы огрызок.
- */
-.progressSectionFilled.progressSectionFilled {
+/* Три часа от месяца — 0,4%: без минимума полоса вырождается в точку. */
+.meter > i.meterFilled {
     min-width: 10px;
 }
 
-.row {
-    padding: var(--mantine-spacing-xs) 0;
-    border-bottom: 1px solid var(--kimiko-border);
+.card[data-tone='warning'] .meter > i {
+    background: var(--kimiko-state-warning);
 }
 
-.row:last-of-type {
-    border-bottom: none;
+.card[data-tone='critical'] .meter > i {
+    background: var(--kimiko-state-critical);
 }
 
-.rowValue {
-    color: var(--mantine-color-text);
-    text-align: right;
-    white-space: nowrap;
+.meta {
+    font-size: 13px;
+    color: var(--kimiko-text-muted);
 }
 
-.qrButton {
-    background: var(--kimiko-surface-raised);
-    border: 1px solid var(--kimiko-border-strong);
-    height: 36px;
-    width: 36px;
+.metaGap {
+    margin-top: 8px;
 }
 
-/* Те же стили диалога, что у модалки с ключами: иначе два разных вида окна. */
-.modalContent {
-    background: var(--kimiko-surface-solid);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+.mainButton {
+    margin-top: 16px;
+    height: 48px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.secondaryButton {
+    margin-top: 12px;
+    height: 48px;
+    font-weight: 500;
+}
+
+/* ── Списки-группы ── */
+.list {
+    background: var(--kimiko-surface);
     border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-card);
+    overflow: hidden;
 }
 
-.modalHeader {
-    background: transparent;
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    text-decoration: none;
 }
 
-.modalTitle {
+.item + .item {
+    border-top: 1px solid var(--kimiko-border);
+}
+
+a.item,
+button.item {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    a.item:hover,
+    button.item:hover {
+        background: var(--kimiko-surface-hover);
+    }
+}
+
+a.item:active,
+button.item:active {
+    background: var(--kimiko-muted);
+}
+
+.itemIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--kimiko-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--kimiko-text);
+}
+
+.grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.itemTitle {
+    font-weight: 500;
+}
+
+.itemSub {
+    font-size: 13px;
+    color: var(--kimiko-text-muted);
+}
+
+.chev {
+    flex-shrink: 0;
+    color: var(--kimiko-disabled-text);
+}
+
+.boxedIcon {
+    flex-shrink: 0;
+}
+
+.trunc {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kimiko-text-muted);
+    margin: 10px 4px 8px;
+}
+
+.plainCard {
+    background: var(--kimiko-surface);
+    border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-card);
+    padding: 16px;
+}
+
+.qrInline {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.qrSmall {
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid var(--kimiko-border);
+    border-radius: 12px;
+}
+
+.sublink {
+    font:
+        500 14px ui-monospace,
+        'SF Mono',
+        Menlo,
+        monospace;
+    background: var(--kimiko-muted);
+    border: 1px dashed var(--kimiko-border-strong);
+    border-radius: var(--kimiko-radius-control);
+    padding: 11px 12px;
+    word-break: break-all;
+}
+
+.sublinkRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-block: 4px;
+}
+
+.sublinkRow > .trunc {
+    flex: 1;
+}
+
+.note {
+    font-size: 13px;
+    color: var(--kimiko-text-muted);
+    text-align: center;
+    margin: 14px 0 0;
+}
+
+/* ── Шторка с QR (модалка Mantine, прижатая к низу) ── */
+.sheetInner {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.sheetContent {
+    flex: 0 0 100%;
+    max-width: 100%;
+    max-height: 88svh;
+    border-radius: var(--kimiko-radius-sheet) var(--kimiko-radius-sheet) 0 0;
+    background: var(--kimiko-surface);
+}
+
+.sheetHeader {
+    background: var(--kimiko-surface);
+    padding: 18px 16px 4px;
+}
+
+.sheetTitle {
+    font-family: var(--kimiko-font-display);
     font-weight: 600;
-    color: var(--mantine-color-text);
+    font-size: 19px;
+}
+
+.sheetBody {
+    padding: 0 16px 28px;
+}
+
+.qr {
+    width: 196px;
+    height: 196px;
+    margin: 6px auto 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--kimiko-border);
+    border-radius: 12px;
 }

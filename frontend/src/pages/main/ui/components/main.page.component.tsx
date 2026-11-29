@@ -1,23 +1,31 @@
-import { Box, Center, Container, Group, Image, Stack, Title } from '@mantine/core'
+import { Button, Center } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { TSubscriptionPagePlatformKey } from '@remnawave/subscription-page-types'
-
+import { IconMessageCircle, IconShieldCheck } from '@tabler/icons-react'
 import {
     AccordionBlockRenderer,
-    BentoHeaderWidget,
     CardsBlockRenderer,
     InstallationGuideConnector,
     MinimalBlockRenderer,
     RawKeysWidget,
-    SubscriptionInfoBentoWidget,
     SubscriptionInfoHeroWidget,
-    SubscriptionLinkWidget,
-    TimelineBlockRenderer
+    SubscriptionOtherWays,
+    SubscriptionPersonalNote,
+    SubscriptionTelegramRow,
+    TimelineBlockRenderer,
+    useSubscriptionHero
 } from '@widgets/main'
-import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
-import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
-import { BRAND_LOGO_URL, getActiveThemeName, INSTALL_ANCHOR_ID } from '@shared/constants'
+import clsx from 'clsx'
+
+import { INSTALL_ANCHOR_ID } from '@shared/constants'
 import { MockSwitcher } from '@shared/dev/mock-switcher'
 import { Page } from '@shared/ui'
+import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
+
+import classes from './main.page.module.css'
 
 interface IMainPageComponentProps {
     isMobile: boolean
@@ -32,9 +40,8 @@ const BLOCK_RENDERERS = {
 } as const
 
 /*
- * У форка один вид блока подписки на тему, поэтому любой вариант из конфига
- * панели рисуется одинаково: в обычной теме — карточкой, в «Бенто» (суффикс
- * `-p` у username) — плитками. Скрыть блок целиком по-прежнему можно.
+ * У форка один вид блока подписки, поэтому любой вариант из конфига панели
+ * рисуется карточкой статуса. Скрыть блок целиком по-прежнему можно.
  */
 const SUBSCRIPTION_INFO_BLOCK_VISIBLE = {
     cards: true,
@@ -43,12 +50,23 @@ const SUBSCRIPTION_INFO_BLOCK_VISIBLE = {
     hidden: false
 } as const
 
+/** Порог двух колонок — как в макете: ниже карточка и установка не встают рядом. */
+const DESKTOP_QUERY = '(min-width: 900px)'
+
 export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProps) => {
     const config = useAppConfig()
     const currentLang = useCurrentLang()
     const { setLanguage } = useAppConfigStoreActions()
+    const hero = useSubscriptionHero()
+
+    // Начальное значение — сразу из matchMedia: иначе ПК на первом кадре
+    // рисовался бы телефонной колонкой и перескакивал.
+    const isDesktop = useMediaQuery(DESKTOP_QUERY, window.matchMedia(DESKTOP_QUERY).matches, {
+        getInitialValueInEffect: false
+    })
 
     const brandName = config.brandingSettings.title
+    const supportUrl = config.brandingSettings.supportUrl
 
     const hasPlatformApps: Record<TSubscriptionPagePlatformKey, boolean> = {
         ios: Boolean(config.platforms.ios?.apps.length),
@@ -65,113 +83,113 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const isSubscriptionInfoVisible =
         SUBSCRIPTION_INFO_BLOCK_VISIBLE[config.uiConfig.subscriptionInfoBlockType]
 
-    // Тема читается при отрисовке, а не при загрузке модуля: dev-стенд
-    // (?theme=p) ставит её уже после того, как модули импортированы.
-    const isBento = getActiveThemeName() === 'p'
+    const { canConnect } = hero
+    const showLinks = canConnect && !hero.hideGetLink
+
+    const header = (
+        <header className={classes.head}>
+            <div className={classes.mark}>
+                <div className={classes.logo}>
+                    <IconShieldCheck size={20} stroke={1.75} />
+                </div>
+                <div className={classes.name}>{brandName || 'Kimiko'}</div>
+            </div>
+            {supportUrl !== '' && (
+                <Button
+                    className={classes.help}
+                    component="a"
+                    href={supportUrl}
+                    leftSection={<IconMessageCircle size={16} stroke={1.75} />}
+                    onClick={() => vibrate('tap')}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    variant="default"
+                >
+                    {hero.texts.help}
+                </Button>
+            )}
+        </header>
+    )
+
+    const statusCard = isSubscriptionInfoVisible && <SubscriptionInfoHeroWidget hero={hero} />
+    const telegramRow = canConnect && <SubscriptionTelegramRow hero={hero} />
+    const otherWays = showLinks && <SubscriptionOtherWays hero={hero} isDesktop={isDesktop} />
+    const note = <SubscriptionPersonalNote hero={hero} />
+
+    const install = canConnect && atLeastOnePlatformApp && (
+        /* Якорь для главной кнопки карточки: «Подключиться» прокручивает сюда. */
+        <div id={INSTALL_ANCHOR_ID}>
+            <InstallationGuideConnector
+                BlockRenderer={BLOCK_RENDERERS[config.uiConfig.installationGuidesBlockType]}
+                hasPlatformApps={hasPlatformApps}
+                isMobile={isMobile}
+                platform={platform}
+            />
+        </div>
+    )
+
+    const bottom = (
+        <div className={classes.bottom}>
+            <RawKeysWidget isMobile={isMobile} />
+            <Center>
+                <LanguagePicker
+                    currentLang={currentLang}
+                    locales={config.locales}
+                    onLanguageChange={setLanguage}
+                />
+            </Center>
+        </div>
+    )
+
+    const body = (() => {
+        if (!canConnect) {
+            return (
+                <div className={clsx(classes.col, classes.narrow)}>
+                    {statusCard}
+                    {note}
+                </div>
+            )
+        }
+        if (isDesktop) {
+            return (
+                <div className={classes.grid}>
+                    <div className={clsx(classes.col, classes.left)}>
+                        {statusCard}
+                        {telegramRow}
+                        {otherWays}
+                    </div>
+                    <div className={classes.col}>
+                        {install}
+                        {note}
+                    </div>
+                </div>
+            )
+        }
+        return (
+            <div className={classes.col}>
+                {statusCard}
+                {telegramRow}
+                {install}
+                {otherWays}
+                {note}
+            </div>
+        )
+    })()
 
     return (
         <Page>
-            <Container maw={1200} pt="md" px={{ base: 'md', sm: 'lg', md: 'xl' }}>
-                {isBento ? (
-                    <BentoHeaderWidget
-                        brandName={brandName}
-                        currentLang={currentLang}
-                        linkSlot={
-                            <SubscriptionLinkWidget
-                                hideGetLink={
-                                    config.baseSettings.hideGetLinkButton ||
-                                    isSubscriptionInfoVisible
-                                }
-                                supportUrl=""
-                            />
-                        }
-                        supportUrl={config.brandingSettings.supportUrl}
-                    />
-                ) : (
-                    /* Вертикальные отступы заданы в CSS: на телефоне шапка
-                       прибавляет к верхнему высоту статус-бара. */
-                    <Box className="header-wrapper" px={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }}>
-                        <Group justify="space-between">
-                            <Group gap="sm" style={{ userSelect: 'none' }} wrap="nowrap">
-                                <Image
-                                    alt="logo"
-                                    fit="contain"
-                                    src={BRAND_LOGO_URL}
-                                    style={{
-                                        width: '32px',
-                                        height: '32px',
-                                        flexShrink: 0
-                                    }}
-                                />
-                                <Title c="kimiko" fw={700} order={4} size="lg">
-                                    {brandName}
-                                </Title>
-                            </Group>
-
-                            {/* Ссылка и QR живут в блоке подписки, поэтому в шапке
-                                кнопка нужна лишь когда блок скрыт настройкой панели. */}
-                            <SubscriptionLinkWidget
-                                hideGetLink={
-                                    config.baseSettings.hideGetLinkButton || isSubscriptionInfoVisible
-                                }
-                                supportUrl={config.brandingSettings.supportUrl}
-                            />
-                        </Group>
-                    </Box>
+            <div className={classes.wrap}>
+                {header}
+                {/* Стенд состояний: в прод-сборке import.meta.env.DEV — false,
+                    ветка и импорт вырезаются целиком. */}
+                {import.meta.env.DEV && (
+                    <div style={{ marginBottom: 16 }}>
+                        <MockSwitcher />
+                    </div>
                 )}
-            </Container>
-
-            <Container
-                maw={1200}
-                pb="xl"
-                px={{ base: 'md', sm: 'lg', md: 'xl' }}
-                style={{
-                    position: 'relative',
-                    zIndex: 1,
-                    /* Зазор под шапкой: на узком экране в него попадает лицо
-                       декоративной фигуры (см. --kimiko-content-top). */
-                    paddingTop: 'var(--kimiko-content-top)'
-                }}
-            >
-                <Stack gap="var(--kimiko-stack-gap)">
-                    {/* Стенд состояний блока подписки: в прод-сборке
-                        import.meta.env.DEV становится false, ветка и импорт
-                        вырезаются целиком. */}
-                    {import.meta.env.DEV && <MockSwitcher />}
-
-                    {isSubscriptionInfoVisible &&
-                        (isBento ? (
-                            <SubscriptionInfoBentoWidget />
-                        ) : (
-                            <SubscriptionInfoHeroWidget isMobile={isMobile} />
-                        ))}
-
-                    {atLeastOnePlatformApp && (
-                        /* Якорь для кнопки «Подключиться» у ни разу не
-                           подключавшегося пользователя. */
-                        <div id={INSTALL_ANCHOR_ID}>
-                            <InstallationGuideConnector
-                                BlockRenderer={
-                                    BLOCK_RENDERERS[config.uiConfig.installationGuidesBlockType]
-                                }
-                                hasPlatformApps={hasPlatformApps}
-                                isMobile={isMobile}
-                                platform={platform}
-                            />
-                        </div>
-                    )}
-
-                    <RawKeysWidget isMobile={isMobile} />
-
-                    <Center>
-                        <LanguagePicker
-                            currentLang={currentLang}
-                            locales={config.locales}
-                            onLanguageChange={setLanguage}
-                        />
-                    </Center>
-                </Stack>
-            </Container>
+                {body}
+                {bottom}
+            </div>
         </Page>
     )
 }

@@ -10,3 +10,6 @@ import brandLogo from '@shared/assets/brand-logo.svg'
  * домен перестал существовать, и в шапке висела битая картинка.
  */
 export const BRAND_LOGO_URL = brandLogo
+
+/** Бот Kimiko: продление подписки и управление устройствами. */
+export const KIMIKO_BOT_URL = 'https://t.me/kimiko_vpnbot'

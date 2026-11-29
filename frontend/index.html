@@ -6,7 +6,7 @@
         <meta name="color-scheme" content="light only" />
         <!-- Safari 26 этот тег игнорирует (бары тинтятся по CSS, см. global.css),
              но в iOS 18 и Chrome на Android он всё ещё красит строку браузера -->
-        <meta name="theme-color" content="#E5DACF" />
+        <meta name="theme-color" content="#f4f2ee" />
 
         <!-- Полноэкранный режим, когда страницу добавили на домашний экран:
              в обычном браузере статус-бар iOS скрыть нельзя -->
@@ -16,7 +16,7 @@
         <!-- viewport-fit=cover намеренно НЕ задан. С ним страница заезжает под
              статус-бар, и Safari 26 при скролле начинает размывать проезжающий
              контент — бар белел на ходу. Без него страница начинается под
-             баром, размывать нечего, и бар держит цвет .animated-background.
+             баром, размывать нечего.
              Плата: env(safe-area-inset-*) становятся нулевыми. -->
         <meta
             name="viewport"
@@ -33,21 +33,8 @@
              иначе Safari подложит под цветок чёрный фон -->
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-        <link rel="preconnect" crossorigin="anonymous" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" crossorigin="anonymous" href="https://fonts.gstatic.com" />
-
-        <link
-            href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Unbounded:wght@200..900&family=Golos+Text:wght@400..700&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100..900&display=swap"
-            rel="stylesheet"
-        />
+        <!-- Шрифты (Inter, Source Serif 4) свои, из @fontsource-variable — см.
+             src/fonts.css. Google Fonts не подключаем. -->
 
         <meta name="description" content="<%- metaDescription %>" />
         <title><%- metaTitle %></title>
@@ -57,24 +44,5 @@
         <script type="module" src="./src/main.tsx"></script>
 
         <div id="sbpg" data-panel="<%- panelData %>"></div>
-
-        <!-- Выбор темы по суффиксу username (см. shared/constants/theme/variant.ts,
-             правило продублировано там). Скрипт обычный, не модуль, и стоит
-             сразу за данными панели: он выполняется до первой отрисовки, и
-             аниме-декор, нарисованный чистым CSS, не успевает мелькнуть у тех,
-             кому положена другая тема. Ошибка разбора — обычная тема. -->
-        <script>
-            (function () {
-                try {
-                    var raw = document.getElementById('sbpg').getAttribute('data-panel')
-                    if (!raw) return
-                    var username = JSON.parse(atob(raw)).response.user.username
-                    if (!/-p$/.test(username)) return
-                    document.documentElement.setAttribute('data-kimiko-theme', 'p')
-                    var meta = document.querySelector('meta[name="theme-color"]')
-                    if (meta) meta.setAttribute('content', '#E9E6DF')
-                } catch (e) {}
-            })()
-        </script>
     </body>
 </html>

@@ -1,0 +1,91 @@
+/*
+ * Раскладка страницы подписки (макет design/subpage-warm-mockup.html, `page`).
+ *
+ * Телефон — одна колонка: статус, Telegram, установка, другие способы.
+ * ПК (>= 900px) — две колонки: слева статус, Telegram и другие способы
+ * (прилипают при прокрутке), справа установка. Истекла или выключена —
+ * одна узкая колонка, установки и ссылки нет: подключаться не к чему.
+ */
+.wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 4px 16px 32px;
+}
+
+/* Шапка — обычный блок в потоке: ни sticky, ни fixed у верхнего края нет,
+   поэтому на тинт баров Safari она не влияет (см. CLAUDE.md). */
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 2px 16px;
+}
+
+.mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+}
+
+.logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--kimiko-ink);
+    color: var(--kimiko-on-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.name {
+    font-family: var(--kimiko-font-display);
+    font-weight: 600;
+    font-size: 21px;
+}
+
+.help {
+    height: 36px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.narrow {
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+@media (min-width: 900px) {
+    .wrap {
+        padding: 20px 40px 48px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+    }
+
+    /* Прилипает с отступом: у самого края окна sticky-слой попадал бы в
+       полосу, по которой Safari 26 красит бар. */
+    .left {
+        position: sticky;
+        top: 24px;
+    }
+}

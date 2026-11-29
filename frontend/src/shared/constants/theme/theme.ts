@@ -1,14 +1,20 @@
 import { createTheme } from '@mantine/core'
 
-import { kimikoAccent, kimikoColors, kimikoSand } from './palette'
 import components from './overrides'
+import {
+    KIMIKO_FONT_DISPLAY,
+    KIMIKO_FONT_TEXT,
+    kimikoAccent,
+    kimikoColors,
+    kimikoRadius,
+    kimikoSand
+} from './palette'
 
 export const theme = createTheme({
     components,
     cursorType: 'pointer',
-    fontFamily:
-        'Montserrat, Vazirmatn, Apple Color Emoji, Noto Sans SC, Twemoji Country Flags, sans-serif',
-    fontFamilyMonospace: 'Fira Mono, monospace',
+    fontFamily: `${KIMIKO_FONT_TEXT}, Apple Color Emoji, Twemoji Country Flags`,
+    fontFamilyMonospace: 'ui-monospace, "SF Mono", Menlo, monospace',
     breakpoints: {
         xs: '25em',
         sm: '30em',
@@ -22,7 +28,7 @@ export const theme = createTheme({
     scale: 1,
     fontSmoothing: true,
     focusRing: 'never',
-    white: kimikoColors.surfaceRaised,
+    white: '#ffffff',
     black: kimikoColors.text,
     colors: {
         // Основной акцент темы. Имена вроде `cyan` намеренно не переопределены:
@@ -140,8 +146,15 @@ export const theme = createTheme({
     autoContrast: true,
     luminanceThreshold: 0.3,
     headings: {
-        fontFamily: 'Unbounded, Vazirmatn, Apple Color Emoji, Noto Sans SC, sans-serif',
+        fontFamily: KIMIKO_FONT_DISPLAY,
         fontWeight: '600'
+    },
+    radius: {
+        xs: '6px',
+        sm: '8px',
+        md: kimikoRadius.control,
+        lg: kimikoRadius.card,
+        xl: kimikoRadius.sheet
     },
     defaultRadius: 'md'
 })
