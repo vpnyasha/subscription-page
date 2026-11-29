@@ -65,6 +65,38 @@ widgets / entities / shared`). Бэкенд — NestJS, с 8.0.0 собирае�
 - Шапка — знак (графитовый квадрат со щитом) + название из конфига + «Помощь»
   → `supportUrl`. Обычный блок в потоке, не sticky.
 
+## Установка, статус серверов и техработы (задача 94)
+
+- **Установка** — `widgets/main/installation-guide/installation-guide.connector.tsx`
+  по макету (`install`, `stepsHtml`, шторка `platform`): карточка «Определили ваше
+  устройство» (по UA, «Сменить» — шторка), `featured`-приложение крупно, шаги по
+  одному (текущий раскрыт, пройденные с галочкой, заголовок возвращает), кнопки —
+  как в конфиге (`external`/`subscriptionLink`/`copyButton`), нажатие продвигает
+  шаг; шаг без кнопок — «Понятно, дальше» / «Всё работает» на последнем; текст
+  шага не подменяется (шаг «Если подписка не добавилась» правится в конфиге
+  панели). Апстримные блок-рендереры (`components/blocks`) больше не используются,
+  `installationGuidesBlockType` из конфига игнорируется. Тексты — `*.texts.ts`.
+- **Шторки** — `shared/ui/kimiko-sheet`: телефон снизу, ПК (`DESKTOP_QUERY`,
+  `shared/constants/layout.ts`) — диалог 440px по центру.
+- **`GET /api/kimiko/status`** — бэкенд, `backend/src/modules/kimiko-status/`.
+  Проксирует `KIMIKO_STATUS_URL` (env, по умолчанию
+  `https://app.kimiko.uk/app/public/status`, BFF мини-апы), таймаут 3 с, кэш 30 с
+  (кэшируется и заглушка), ошибка → `{"maintenance":{"enabled":false},"servers":null}`.
+  Наружу только `maintenance.enabled` и `servers[{key,name,ok}]`. Путь исключён из
+  `CUSTOM_SUB_PREFIX` (как конфиг страницы) — фронт ходит по абсолютному пути; три
+  сегмента не пересекаются с `:shortUuid[/:clientType]`. Тест — `npm test` в
+  `backend` (`node --test`, логика в `kimiko-status.cache.ts` без декораторов).
+- **Фронт** — `widgets/main/kimiko-status/`: баннер «Идут технические работы» над
+  карточкой статуса (на ПК — над обеими колонками) при `maintenance.enabled`,
+  «Как обновить?» — шторка из 3 шагов + поддержка (`supportUrl`); «Состояние
+  серверов» внизу перед «Ссылка личная…», `servers: null` — блока нет. Ответа нет
+  или ошибка — ничего не рисуется.
+- Dev: `vite.config.ts` → `devKimikoStatus()` отдаёт заглушку; `?status=ok` (всё
+  работает), `?status=null` (блока нет), по умолчанию — техработы и Германия с проблемой.
+- Бэкенд-линт: `.oxlintrc.json` ссылается на `eslint-plugin-perfectionist`, которого
+  нет в зависимостях бэкенда, — `npm run lint` в `backend` падает на загрузке
+  конфига (апстрим). Проверять так: конфиг без `jsPlugins` и `perfectionist/*`.
+
 ## Брендинг
 
 - `shared/constants/branding.ts` — `BRAND_LOGO_URL`, логотип захардкожен

@@ -1,12 +1,12 @@
+import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
+import { defineConfig, Plugin } from 'vite'
+import { ViteEjsPlugin } from 'vite-plugin-ejs'
 // import obfuscatorPlugin from 'vite-plugin-javascript-obfuscator'
 // import { visualizer } from 'rollup-plugin-visualizer'
 // import deadFile from 'vite-plugin-deadfile'
 import removeConsole from 'vite-plugin-remove-console'
 import webfontDownload from 'vite-plugin-webfont-dl'
-import { ViteEjsPlugin } from 'vite-plugin-ejs'
-import react from '@vitejs/plugin-react'
-import { defineConfig, Plugin } from 'vite'
-import { readFileSync } from 'node:fs'
 import 'dotenv/config'
 
 const APP_CONFIG_ROUTE = '/assets/.app-config-v2.json'
@@ -42,10 +42,46 @@ function devAppConfig(): Plugin {
     }
 }
 
+/**
+ * Dev-заглушка `GET /api/kimiko/status` (в проде его отдаёт бэкенд страницы).
+ * Страница с `?status=ok|null|maintenance` пробрасывает выбор сюда как `?dev=`;
+ * по умолчанию — техработы и одна страна с проблемой, чтобы видеть оба блока.
+ */
+function devKimikoStatus(): Plugin {
+    const servers = (problem: string | null) =>
+        [
+            ['auto', 'Москва-Авто'],
+            ['ee', 'Эстония'],
+            ['de', 'Германия'],
+            ['fi', 'Финляндия'],
+            ['nl', 'Нидерланды']
+        ].map(([key, name]) => ({ key, name, ok: key !== problem }))
+
+    return {
+        name: 'kimiko-dev-status',
+        apply: 'serve',
+        configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+                if (!req.url?.startsWith('/api/kimiko/status')) return next()
+                const dev = new URL(req.url, 'http://dev').searchParams.get('dev')
+                const body =
+                    dev === 'ok'
+                        ? { maintenance: { enabled: false }, servers: servers(null) }
+                        : dev === 'null'
+                          ? { maintenance: { enabled: false }, servers: null }
+                          : { maintenance: { enabled: true }, servers: servers('de') }
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify(body))
+            })
+        }
+    }
+}
+
 export default defineConfig({
     plugins: [
         react(),
         devAppConfig(),
+        devKimikoStatus(),
         removeConsole(),
         webfontDownload(undefined, {}),
         ViteEjsPlugin((viteConfig) => {

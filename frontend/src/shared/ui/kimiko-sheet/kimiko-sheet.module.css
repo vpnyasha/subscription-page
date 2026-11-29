@@ -1,0 +1,45 @@
+/*
+ * Шторка макета (`.sheet`): на телефоне — снизу во всю ширину, на ПК —
+ * диалог 440px по центру (`.overlay.center .sheet`).
+ */
+.inner {
+    align-items: flex-end;
+    padding: 0;
+}
+
+.content {
+    flex: 0 0 100%;
+    max-width: 100%;
+    max-height: 88svh;
+    border-radius: var(--kimiko-radius-sheet) var(--kimiko-radius-sheet) 0 0;
+    background: var(--kimiko-surface);
+}
+
+.dialog {
+    border-radius: var(--kimiko-radius-sheet);
+    background: var(--kimiko-surface);
+    box-shadow: var(--kimiko-shadow-strong);
+}
+
+.header {
+    background: var(--kimiko-surface);
+    padding: 18px 16px 4px;
+}
+
+.dialog .header {
+    padding: 22px 22px 4px;
+}
+
+.title {
+    font-family: var(--kimiko-font-display);
+    font-weight: 600;
+    font-size: 19px;
+}
+
+.body {
+    padding: 0 16px 28px;
+}
+
+.dialog .body {
+    padding: 0 22px 22px;
+}

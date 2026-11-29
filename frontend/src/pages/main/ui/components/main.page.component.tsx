@@ -3,21 +3,20 @@ import { useMediaQuery } from '@mantine/hooks'
 import { TSubscriptionPagePlatformKey } from '@remnawave/subscription-page-types'
 import { IconMessageCircle, IconShieldCheck } from '@tabler/icons-react'
 import {
-    AccordionBlockRenderer,
-    CardsBlockRenderer,
     InstallationGuideConnector,
-    MinimalBlockRenderer,
+    KimikoMaintenanceBanner,
+    KimikoServersBlock,
     RawKeysWidget,
     SubscriptionInfoHeroWidget,
     SubscriptionOtherWays,
     SubscriptionPersonalNote,
     SubscriptionTelegramRow,
-    TimelineBlockRenderer,
+    useKimikoStatus,
     useSubscriptionHero
 } from '@widgets/main'
 import clsx from 'clsx'
 
-import { INSTALL_ANCHOR_ID } from '@shared/constants'
+import { DESKTOP_QUERY, INSTALL_ANCHOR_ID } from '@shared/constants'
 import { MockSwitcher } from '@shared/dev/mock-switcher'
 import { Page } from '@shared/ui'
 import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
@@ -32,13 +31,6 @@ interface IMainPageComponentProps {
     platform: TSubscriptionPagePlatformKey | undefined
 }
 
-const BLOCK_RENDERERS = {
-    cards: CardsBlockRenderer,
-    timeline: TimelineBlockRenderer,
-    accordion: AccordionBlockRenderer,
-    minimal: MinimalBlockRenderer
-} as const
-
 /*
  * У форка один вид блока подписки, поэтому любой вариант из конфига панели
  * рисуется карточкой статуса. Скрыть блок целиком по-прежнему можно.
@@ -50,14 +42,12 @@ const SUBSCRIPTION_INFO_BLOCK_VISIBLE = {
     hidden: false
 } as const
 
-/** Порог двух колонок — как в макете: ниже карточка и установка не встают рядом. */
-const DESKTOP_QUERY = '(min-width: 900px)'
-
 export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProps) => {
     const config = useAppConfig()
     const currentLang = useCurrentLang()
     const { setLanguage } = useAppConfigStoreActions()
     const hero = useSubscriptionHero()
+    const kimikoStatus = useKimikoStatus()
 
     // Начальное значение — сразу из matchMedia: иначе ПК на первом кадре
     // рисовался бы телефонной колонкой и перескакивал.
@@ -115,16 +105,14 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const telegramRow = canConnect && <SubscriptionTelegramRow hero={hero} />
     const otherWays = showLinks && <SubscriptionOtherWays hero={hero} isDesktop={isDesktop} />
     const note = <SubscriptionPersonalNote hero={hero} />
+    // Техработы — над карточкой статуса, серверы — внизу, перед «Ссылка личная…».
+    const banner = <KimikoMaintenanceBanner status={kimikoStatus} supportUrl={supportUrl} />
+    const servers = <KimikoServersBlock status={kimikoStatus} />
 
     const install = canConnect && atLeastOnePlatformApp && (
         /* Якорь для главной кнопки карточки: «Подключиться» прокручивает сюда. */
         <div id={INSTALL_ANCHOR_ID}>
-            <InstallationGuideConnector
-                BlockRenderer={BLOCK_RENDERERS[config.uiConfig.installationGuidesBlockType]}
-                hasPlatformApps={hasPlatformApps}
-                isMobile={isMobile}
-                platform={platform}
-            />
+            <InstallationGuideConnector hasPlatformApps={hasPlatformApps} platform={platform} />
         </div>
     )
 
@@ -145,32 +133,42 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
         if (!canConnect) {
             return (
                 <div className={clsx(classes.col, classes.narrow)}>
+                    {banner}
                     {statusCard}
+                    {servers}
                     {note}
                 </div>
             )
         }
         if (isDesktop) {
             return (
-                <div className={classes.grid}>
-                    <div className={clsx(classes.col, classes.left)}>
-                        {statusCard}
-                        {telegramRow}
-                        {otherWays}
+                <>
+                    {kimikoStatus?.maintenance.enabled && (
+                        <div className={classes.bannerRow}>{banner}</div>
+                    )}
+                    <div className={classes.grid}>
+                        <div className={clsx(classes.col, classes.left)}>
+                            {statusCard}
+                            {telegramRow}
+                            {otherWays}
+                        </div>
+                        <div className={classes.col}>
+                            {install}
+                            {servers}
+                            {note}
+                        </div>
                     </div>
-                    <div className={classes.col}>
-                        {install}
-                        {note}
-                    </div>
-                </div>
+                </>
             )
         }
         return (
             <div className={classes.col}>
+                {banner}
                 {statusCard}
                 {telegramRow}
                 {install}
                 {otherWays}
+                {servers}
                 {note}
             </div>
         )

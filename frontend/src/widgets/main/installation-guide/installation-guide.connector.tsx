@@ -1,36 +1,27 @@
-import {
-    Box,
-    Button,
-    ButtonVariant,
-    Card,
-    Group,
-    Menu,
-    Stack,
-    Title,
-    UnstyledButton
-} from '@mantine/core'
+import { Button } from '@mantine/core'
 import {
     TSubscriptionPageAppConfig,
     TSubscriptionPageButtonConfig,
     TSubscriptionPagePlatformKey
 } from '@remnawave/subscription-page-types'
-import { IconCheck, IconSelector } from '@tabler/icons-react'
-import clsx from 'clsx'
+import { IconCheck, IconChevronRight } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { showCopyNotification } from '@shared/constants'
+import { INSTALL_ANCHOR_ID, showCopyNotification } from '@shared/constants'
 import { useTranslation } from '@shared/hooks'
-import { getIconFromLibrary } from '@shared/utils/config-parser'
+import { openKimikoSheet } from '@shared/ui/kimiko-sheet'
+import { getIconFromLibrary, getLocalizedText } from '@shared/utils/config-parser'
 import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
 import { copyText } from '@shared/utils/copy-text'
+import { plural } from '@shared/utils/plural'
 import { TemplateEngine } from '@shared/utils/template-engine'
 import { vibrate } from '@shared/utils/vibrate'
 
 import { useAppConfig } from '@entities/app-config-store'
 import { useSubscription } from '@entities/subscription-info-store'
 
-import { IBlockRendererProps } from './components/blocks/renderer-block.interface'
 import classes from './installation-guide.module.css'
+import { getInstallTexts } from './installation-guide.texts'
 
 export type TBlockVariant = 'accordion' | 'cards' | 'minimal' | 'timeline'
 
@@ -47,53 +38,116 @@ function PlatformIcon({ svg }: { svg: string }) {
     )
 }
 
+/** Значок приложения как в макете: инициалы («Happ» → «Ha», «v2RayTun» → «v2»). */
+function initials(name: string): string {
+    const words = name.split(/[\s-]+/).filter(Boolean)
+    return words.length > 1
+        ? words
+              .map((w) => w[0])
+              .join('')
+              .slice(0, 2)
+        : name.slice(0, 2)
+}
+
+function pickApp(apps: TSubscriptionPageAppConfig[], name: string | null) {
+    return apps.find((a) => a.name === name) ?? apps.find((a) => a.featured) ?? apps[0]
+}
+
 interface IProps {
-    BlockRenderer: React.ComponentType<IBlockRendererProps>
     hasPlatformApps: Record<TSubscriptionPagePlatformKey, boolean>
-    isMobile: boolean
     platform: TSubscriptionPagePlatformKey | undefined
 }
 
-export const InstallationGuideConnector = (props: IProps) => {
-    const { isMobile, hasPlatformApps, BlockRenderer, platform } = props
-
+/**
+ * Установка по макету: устройство (определено по UA, «Сменить» — шторка),
+ * рекомендуемое приложение крупно, шаги по одному, остальные приложения списком.
+ * Всё содержимое — из конфига панели: приложения, шаги, тексты и кнопки.
+ */
+export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps) => {
     const { t, currentLang, baseTranslations } = useTranslation()
+    const texts = getInstallTexts(currentLang)
 
     const { platforms, svgLibrary } = useAppConfig()
     const subscription = useSubscription()
 
-    const [selectedAppIndex, setSelectedAppIndex] = useState(0)
     const [selectedPlatform, setSelectedPlatform] = useState<TSubscriptionPagePlatformKey>(() => {
-        if (platform && hasPlatformApps[platform]) {
-            return platform
-        }
-
-        const firstAvailable = (
-            Object.keys(hasPlatformApps) as TSubscriptionPagePlatformKey[]
-        ).find((key) => hasPlatformApps[key])
-        return firstAvailable!
+        if (platform && hasPlatformApps[platform]) return platform
+        return (Object.keys(hasPlatformApps) as TSubscriptionPagePlatformKey[]).find(
+            (key) => hasPlatformApps[key]
+        )!
     })
+    const [appName, setAppName] = useState<string | null>(null)
+    const [step, setStep] = useState(0)
 
-    const platformApps = platforms[selectedPlatform]!.apps
-    const selectedApp = platformApps[selectedAppIndex] ?? platformApps[0]
+    const platformConfig = platforms[selectedPlatform]!
+    const platformName = t(platformConfig.displayName)
+    const apps = platformConfig.apps
+    const app = pickApp(apps, appName)
+    const others = apps.filter((a) => a !== app)
 
-    const availablePlatforms = (
-        Object.entries(hasPlatformApps) as [TSubscriptionPagePlatformKey, boolean][]
-    )
-        .filter(([_, hasApps]) => hasApps)
-        .map(([platform]) => {
-            const platformConfig = platforms[platform]!
-            return {
-                value: platform,
-                label: t(platformConfig.displayName),
-                icon: getIconFromLibrary(platformConfig.svgIconKey, svgLibrary)
-            }
-        })
+    const availablePlatforms = (Object.keys(hasPlatformApps) as TSubscriptionPagePlatformKey[])
+        .filter((key) => hasPlatformApps[key])
+        .map((key) => ({
+            key,
+            name: t(platforms[key]!.displayName),
+            icon: getIconFromLibrary(platforms[key]!.svgIconKey, svgLibrary),
+            count: platforms[key]!.apps.length
+        }))
 
     const subscriptionUrl = constructSubscriptionUrl(
         window.location.href,
         subscription.user.shortUuid
     )
+
+    const selectApp = (name: string) => {
+        vibrate('toggle')
+        setAppName(name)
+        setStep(0)
+        // Список «Других приложений» ниже шагов — возвращаем к началу установки.
+        document
+            .getElementById(INSTALL_ANCHOR_ID)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    const openPlatformSheet = () => {
+        vibrate('tap')
+        openKimikoSheet({
+            title: texts.platformTitle,
+            render: (close) => (
+                <>
+                    <p className={`${classes.small} ${classes.muted} ${classes.sheetHint}`}>
+                        {texts.platformHint}
+                    </p>
+                    <div className={classes.list}>
+                        {availablePlatforms.map((p) => (
+                            <button
+                                className={classes.item}
+                                data-on={p.key === selectedPlatform || undefined}
+                                key={p.key}
+                                onClick={() => {
+                                    vibrate([80])
+                                    setSelectedPlatform(p.key)
+                                    setAppName(null)
+                                    setStep(0)
+                                    close()
+                                }}
+                                type="button"
+                            >
+                                <span className={classes.radio} />
+                                <span className={classes.grow}>
+                                    <span className={classes.itemTitle}>{p.name}</span>
+                                    <span className={`${classes.small} ${classes.muted}`}>
+                                        {plural(currentLang, p.count, texts.appsForms)}
+                                    </span>
+                                </span>
+                                <PlatformIcon svg={p.icon} />
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )
+        })
+    }
 
     const handleButtonClick = async (button: TSubscriptionPageButtonConfig) => {
         let formattedUrl: string | undefined
@@ -108,7 +162,6 @@ export const InstallationGuideConnector = (props: IProps) => {
         switch (button.type) {
             case 'copyButton': {
                 if (!formattedUrl) return
-
                 if (await copyText(formattedUrl)) {
                     showCopyNotification(
                         t(baseTranslations.linkCopied),
@@ -123,7 +176,6 @@ export const InstallationGuideConnector = (props: IProps) => {
             }
             case 'subscriptionLink': {
                 if (!formattedUrl) return
-
                 window.open(formattedUrl, '_blank')
                 break
             }
@@ -132,170 +184,191 @@ export const InstallationGuideConnector = (props: IProps) => {
         }
     }
 
-    const renderBlockButtons = (
-        buttons: TSubscriptionPageButtonConfig[],
-        variant: ButtonVariant
-    ) => {
-        if (buttons.length === 0) return null
+    const blocks = app?.blocks ?? []
+    const last = blocks.length - 1
 
-        return (
-            <Group gap="xs" wrap="wrap">
-                {buttons.map((button, index) => (
-                    <Button
-                        key={index}
-                        leftSection={
-                            <span
-                                dangerouslySetInnerHTML={{
-                                    __html: getIconFromLibrary(button.svgIconKey, svgLibrary)
-                                }}
-                                style={{ display: 'flex', alignItems: 'center' }}
-                            />
-                        }
-                        onClick={() => handleButtonClick(button)}
-                        radius="md"
-                        variant={variant}
-                    >
-                        {t(button.text)}
-                    </Button>
-                ))}
-            </Group>
-        )
+    const renderStepButtons = (index: number) => {
+        const buttons = blocks[index]!.buttons
+        if (buttons.length === 0) {
+            // Шаг без кнопок в конфиге: продвигаем сами, текст шага не трогаем.
+            const isLast = index === last
+            return (
+                <Button
+                    leftSection={isLast ? <IconCheck size={18} /> : undefined}
+                    onClick={() => {
+                        vibrate('tap')
+                        setStep(index + 1)
+                    }}
+                    radius="md"
+                    variant="default"
+                >
+                    {isLast ? texts.allWorks : texts.next}
+                </Button>
+            )
+        }
+        return buttons.map((button, j) => (
+            <Button
+                color="kimiko"
+                key={j}
+                leftSection={
+                    <span
+                        dangerouslySetInnerHTML={{
+                            __html: getIconFromLibrary(button.svgIconKey, svgLibrary)
+                        }}
+                        style={{ display: 'flex', alignItems: 'center' }}
+                    />
+                }
+                onClick={() => {
+                    vibrate('tap')
+                    void handleButtonClick(button)
+                    setStep(index + 1)
+                }}
+                radius="md"
+                variant={j === 0 ? 'filled' : 'default'}
+            >
+                {t(button.text)}
+            </Button>
+        ))
     }
 
-    const getIcon = (iconKey: string) => getIconFromLibrary(iconKey, svgLibrary)
+    const stepState = (i: number) => (i < step ? 'done' : i === step ? 'current' : 'next')
 
     return (
-        <Card p={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }} radius="lg">
-            <Stack gap="md">
-                <Group gap="sm" justify="space-between">
-                    <Title c="var(--mantine-color-text)" fw={600} order={4}>
-                        {t(baseTranslations.installationGuideHeader)}
-                    </Title>
+        <div>
+            <div className={classes.label}>{texts.connectDevice}</div>
 
-                    {/* Свой дропдаун вместо NativeSelect: нативный список на
-                        телефоне рисует система, и иконки платформ в нём теряются
-                        — остаются одни названия. Иконки те же, из svgLibrary
-                        панели, что и в закрытой кнопке. */}
-                    {availablePlatforms.length > 1 && (
-                        <Menu
-                            classNames={{ dropdown: classes.platformDropdown }}
-                            position="bottom-end"
-                            radius="md"
-                            width={180}
-                            withArrow={false}
-                        >
-                            <Menu.Target>
-                                <Button
-                                    classNames={{
-                                        root: classes.platformSelect,
-                                        label: classes.platformSelectLabel
-                                    }}
-                                    justify="space-between"
-                                    leftSection={
-                                        <PlatformIcon
-                                            svg={
-                                                availablePlatforms.find(
-                                                    (opt) => opt.value === selectedPlatform
-                                                )!.icon
-                                            }
-                                        />
-                                    }
-                                    /* Menu.Target объединяет свой обработчик
-                                       с нашим, так что список всё равно
-                                       раскрывается. */
-                                    onClick={() => vibrate('tap')}
-                                    radius="md"
-                                    rightSection={<IconSelector size={16} />}
-                                    size="sm"
-                                    variant="default"
-                                    w={150}
-                                >
-                                    {
-                                        availablePlatforms.find(
-                                            (opt) => opt.value === selectedPlatform
-                                        )!.label
-                                    }
-                                </Button>
-                            </Menu.Target>
+            <button
+                className={`${classes.card} ${classes.devCard}`}
+                onClick={openPlatformSheet}
+                type="button"
+            >
+                <span className={classes.icon}>
+                    <PlatformIcon svg={getIconFromLibrary(platformConfig.svgIconKey, svgLibrary)} />
+                </span>
+                <span className={classes.grow}>
+                    <span className={`${classes.small} ${classes.muted}`}>{texts.detected}</span>
+                    <span className={classes.strong}>{platformName}</span>
+                </span>
+                {availablePlatforms.length > 1 && (
+                    <span className={classes.link}>{texts.change}</span>
+                )}
+            </button>
 
-                            <Menu.Dropdown>
-                                {availablePlatforms.map((opt) => (
-                                    <Menu.Item
-                                        key={opt.value}
-                                        leftSection={<PlatformIcon svg={opt.icon} />}
-                                        onClick={() => {
-                                            vibrate([80])
-                                            setSelectedPlatform(opt.value)
-                                            setSelectedAppIndex(0)
-                                        }}
-                                        rightSection={
-                                            opt.value === selectedPlatform ? (
-                                                <IconCheck size={16} />
-                                            ) : null
-                                        }
-                                    >
-                                        {opt.label}
-                                    </Menu.Item>
-                                ))}
-                            </Menu.Dropdown>
-                        </Menu>
-                    )}
-                </Group>
+            {app && (
+                <div className={`${classes.card} ${classes.appCard}`}>
+                    <div className={classes.appHero}>
+                        <div className={classes.appIcon}>{initials(app.name)}</div>
+                        <div className={classes.grow}>
+                            <div className={classes.appTitleRow}>
+                                <h2 className={classes.appName}>{app.name}</h2>
+                                {app.featured && (
+                                    <span className={classes.badge}>{texts.recommended}</span>
+                                )}
+                            </div>
+                            <div className={`${classes.small} ${classes.muted}`}>
+                                {plural(currentLang, blocks.length, texts.stepsForms)} ·{' '}
+                                {texts.fewMinutes}
+                            </div>
+                        </div>
+                    </div>
 
-                {platformApps.length > 0 && (
-                    <Box>
-                        <div className={classes.appsGrid}>
-                            {platformApps.map((app: TSubscriptionPageAppConfig, index: number) => {
-                                const isActive = index === selectedAppIndex
-                                const hasIcon = Boolean(app.svgIconKey)
-
-                                return (
-                                    <UnstyledButton
-                                        className={clsx(
-                                            classes.appButton,
-                                            isActive && classes.appButtonActive,
-                                            app.featured && classes.appButtonFeatured
-                                        )}
-                                        key={app.name}
-                                        onClick={() => {
-                                            vibrate('toggle')
-                                            setSelectedAppIndex(index)
-                                        }}
-                                    >
-                                        {app.featured && <span className={classes.featuredBadge} />}
-                                        {hasIcon && (
+                    <div className={classes.steps}>
+                        {blocks.map((block, i) => (
+                            <div key={`${app.name}-${i}`}>
+                                {i > 0 && <div className={classes.stepLine} />}
+                                <div className={classes.step} data-state={stepState(i)}>
+                                    <div className={classes.stepNumber}>
+                                        {i < step ? <IconCheck size={14} stroke={2.25} /> : i + 1}
+                                    </div>
+                                    <div className={classes.stepBody}>
+                                        <button
+                                            className={classes.stepHead}
+                                            onClick={() => {
+                                                vibrate('tap')
+                                                setStep(i)
+                                            }}
+                                            type="button"
+                                        >
                                             <span
-                                                className={clsx(
-                                                    classes.bgIcon,
-                                                    isActive && classes.bgIconActive
-                                                )}
+                                                className={classes.stepTitle}
                                                 dangerouslySetInnerHTML={{
-                                                    __html: getIconFromLibrary(
-                                                        app.svgIconKey!,
-                                                        svgLibrary
+                                                    __html: getLocalizedText(
+                                                        block.title,
+                                                        currentLang
                                                     )
                                                 }}
                                             />
+                                            {i < step && (
+                                                <span
+                                                    className={`${classes.small} ${classes.muted}`}
+                                                >
+                                                    {texts.done}
+                                                </span>
+                                            )}
+                                        </button>
+                                        {i === step && (
+                                            <>
+                                                <p
+                                                    className={classes.stepDesc}
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: getLocalizedText(
+                                                            block.description,
+                                                            currentLang
+                                                        )
+                                                    }}
+                                                />
+                                                <div className={classes.stepButtons}>
+                                                    {renderStepButtons(i)}
+                                                </div>
+                                            </>
                                         )}
-                                        <span className={classes.appName}>{app.name}</span>
-                                    </UnstyledButton>
-                                )
-                            })}
-                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
 
-                        {selectedApp && (
-                            <BlockRenderer
-                                blocks={selectedApp.blocks}
-                                currentLang={currentLang}
-                                getIconFromLibrary={getIcon}
-                                isMobile={isMobile}
-                                renderBlockButtons={renderBlockButtons}
-                                svgLibrary={svgLibrary}
-                            />
+                        {blocks.length > 0 && step > last && (
+                            <div className={classes.doneLine}>
+                                <IconCheck size={16} stroke={2.25} />
+                                {texts.finished}
+                            </div>
                         )}
-                    </Box>
-                )}
-            </Stack>
-        </Card>
+                    </div>
+                </div>
+            )}
+
+            {others.length > 0 && (
+                <>
+                    <div className={classes.label} style={{ marginTop: 22 }}>
+                        {texts.otherApps(platformName)}
+                    </div>
+                    <div className={classes.list}>
+                        {others.map((other) => (
+                            <button
+                                className={classes.item}
+                                key={other.name}
+                                onClick={() => selectApp(other.name)}
+                                type="button"
+                            >
+                                <span className={classes.icon}>{initials(other.name)}</span>
+                                <span className={classes.grow}>
+                                    <span className={classes.itemTitle}>{other.name}</span>
+                                    <span className={`${classes.small} ${classes.muted}`}>
+                                        {other.featured
+                                            ? texts.recommendedLower
+                                            : plural(
+                                                  currentLang,
+                                                  other.blocks.length,
+                                                  texts.stepsForms
+                                              )}
+                                    </span>
+                                </span>
+                                <IconChevronRight className={classes.chev} size={18} />
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
+        </div>
     )
 }

@@ -1,161 +1,289 @@
-.appsGrid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: var(--mantine-spacing-md);
-}
-
-/* Кнопка выбора платформы: под обычное поле, а не под акцентную кнопку. */
-.platformSelect {
-    background: var(--kimiko-surface-raised);
-    border: 1px solid var(--kimiko-border-strong);
+/*
+ * Установка по макету (design/subpage-warm-mockup.html: `install`, `stepsHtml`,
+ * шторка `platform`). Цвета — только токенами `--kimiko-*`.
+ */
+.label {
+    font-size: 12px;
     font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kimiko-text-muted);
+    margin: 10px 4px 8px;
 }
 
-/* Название прижато влево, шеврон — вправо, как у нативного select. */
-.platformSelectLabel {
-    justify-content: flex-start;
-    flex: 1;
+.card {
+    background: var(--kimiko-surface);
+    border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-card);
+    padding: 16px;
 }
 
-/* Список раскрывается поверх карточек и орнамента, поэтому подложка почти
-   плотная и с сильным размытием — сквозь лёгкую названия платформ терялись. */
-.platformDropdown {
-    background: color-mix(in srgb, var(--kimiko-surface-raised-solid) 92%, transparent);
-    backdrop-filter: blur(24px) saturate(1.4);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    border: 1px solid var(--kimiko-border-strong);
-    box-shadow: 0 12px 28px var(--kimiko-shadow-strong);
-}
-
-.appButton {
-    position: relative;
+.devCard {
     display: flex;
     align-items: center;
-    flex: 1 1 auto;
-    padding: 0 48px 0 16px;
-    height: 48px;
-    min-width: 0;
-    overflow: hidden;
-    background: var(--kimiko-surface-raised);
-    border: 1px solid var(--kimiko-border);
-    border-left: 3px solid var(--kimiko-border);
-    border-radius: var(--mantine-radius-md);
+    gap: 12px;
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
-/* Только для мыши: на тач-экране :hover залипает после тапа, и выбранной
-   выглядела бы последняя нажатая кнопка, а не активная. */
 @media (hover: hover) {
-    .appButton:hover {
+    .devCard:hover {
         background: var(--kimiko-surface-hover);
-        border-left-color: var(--mantine-color-gray-5);
-    }
-
-    .appButton:hover .bgIcon {
-        opacity: 0.2;
     }
 }
 
-.appButtonActive,
-.appButtonActive:hover {
-    /* Цвета от акцента темы, а не числами: в «Бенто» акцент графитовый. */
-    background: linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--kimiko-accent) 10%, transparent) 0%,
-        color-mix(in srgb, var(--kimiko-accent) 3%, transparent) 100%
-    );
-    border-color: color-mix(in srgb, var(--kimiko-accent) 25%, transparent);
-    border-left-color: var(--mantine-color-kimiko-6);
-    box-shadow:
-        inset 4px 0 12px -4px color-mix(in srgb, var(--kimiko-accent) 20%, transparent),
-        0 1px 6px var(--kimiko-shadow);
+.appCard {
+    margin-top: 12px;
 }
 
-.appButtonActive .appName {
-    color: var(--mantine-color-kimiko-6);
+.icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--kimiko-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--kimiko-text);
+    font: 600 14px var(--kimiko-font-display);
 }
 
-.appButtonActive .bgIcon,
-.appButtonActive:hover .bgIcon {
-    opacity: 0.18;
+.grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.bgIcon {
-    position: absolute;
-    right: -12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 56px;
-    height: 56px;
-    opacity: 0.12;
-    pointer-events: none;
-    transition: all 0.3s ease;
-    mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 40%, black 100%);
+.small {
+    font-size: 13px;
 }
 
-.bgIcon svg,
-.bgIcon svg path {
-    width: 100%;
-    height: 100%;
+.muted {
+    color: var(--kimiko-text-muted);
 }
 
-/*
- * Перекраска только для подложки в кнопке приложения: она рисуется силуэтом,
- * и собственные цвета иконки из панели там мешают. В кнопках-ссылках и в
- * селекторе платформы иконки остаются как есть — заливка одним цветом
- * превращает многослойные логотипы в чёрный квадрат.
- */
-.bgIcon svg {
-    color: var(--mantine-color-text);
-    fill: currentcolor;
+.strong {
+    font-weight: 600;
 }
 
-.bgIcon svg [fill]:not([fill='none']) {
-    fill: currentcolor !important;
+.link {
+    font-size: 13px;
+    color: var(--kimiko-link);
+    flex-shrink: 0;
 }
 
-.bgIcon svg [stroke]:not([stroke='none']) {
-    stroke: currentcolor !important;
+.appHero {
+    display: flex;
+    gap: 12px;
+    align-items: center;
 }
 
-.bgIconActive {
-    opacity: 0.18;
+.appIcon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--kimiko-ink);
+    color: var(--kimiko-on-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 18px var(--kimiko-font-display);
+    flex-shrink: 0;
 }
 
-.bgIconActive svg,
-.bgIconActive svg path {
-    width: 100%;
-    height: 100%;
+.appTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .appName {
-    position: relative;
-    z-index: 1;
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-md);
+    margin: 0;
+    font-family: var(--kimiko-font-display);
+    font-size: 19px;
     font-weight: 600;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
     white-space: nowrap;
+    background: var(--kimiko-success-surface);
+    border: 1px solid var(--kimiko-success-border);
+    color: var(--kimiko-success);
 }
 
-.featuredBadge {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 8px;
-    height: 8px;
-    display: inline-block;
-    opacity: 1;
-    z-index: 0;
+.steps {
+    border-top: 1px solid var(--kimiko-border);
+    margin-top: 16px;
+    padding-top: 16px;
+}
+
+.step {
+    display: flex;
+    gap: 12px;
+}
+
+.stepNumber {
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: #d99b0b;
-
-    box-shadow: 0 0 6px rgba(217, 155, 11, 0.5);
+    border: 1.5px solid var(--kimiko-border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+    background: var(--kimiko-surface);
 }
 
-.appButtonActive .featuredBadge {
-    opacity: 0.8;
-    box-shadow: 0 0 8px rgba(217, 155, 11, 0.4);
+.step[data-state='current'] .stepNumber {
+    background: var(--kimiko-ink);
+    border-color: var(--kimiko-ink);
+    color: var(--kimiko-on-ink);
+}
+
+.step[data-state='done'] .stepNumber {
+    background: var(--kimiko-success-surface);
+    border-color: var(--kimiko-success-border);
+    color: var(--kimiko-success);
+}
+
+.stepBody {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 4px;
+}
+
+.stepHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.stepTitle {
+    font-weight: 600;
+}
+
+.step:not([data-state='current']) .stepTitle {
+    color: var(--kimiko-text-muted);
+    font-weight: 500;
+}
+
+.stepDesc {
+    margin: 4px 0 12px;
+    font-size: 14px;
+    color: var(--kimiko-text);
+}
+
+.stepButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stepLine {
+    width: 1.5px;
+    height: 14px;
+    margin: 4px 0 4px 13px;
+    background: var(--kimiko-border-strong);
+}
+
+.doneLine {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: var(--kimiko-radius-control);
+    background: var(--kimiko-success-surface);
+    color: var(--kimiko-success);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.list {
+    background: var(--kimiko-surface);
+    border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-card);
+    overflow: hidden;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 14px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.item + .item {
+    border-top: 1px solid var(--kimiko-border);
+}
+
+@media (hover: hover) {
+    .item:hover {
+        background: var(--kimiko-surface-hover);
+    }
+}
+
+.itemTitle {
+    font-weight: 500;
+}
+
+.chev {
+    flex-shrink: 0;
+    color: var(--kimiko-disabled-text);
+}
+
+.radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--kimiko-border-strong);
+    flex-shrink: 0;
+}
+
+.item[data-on] .radio {
+    border: 6px solid var(--kimiko-ink);
+}
+
+.sheetHint {
+    margin: 0 0 12px;
+}
+
+@media (min-width: 900px) {
+    .stepButtons {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
 }
