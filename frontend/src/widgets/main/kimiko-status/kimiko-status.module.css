@@ -141,3 +141,66 @@
 .support {
     margin-top: 16px;
 }
+
+/* ПК: полоса плиток — 5 в ряд на широком, ниже переносятся (3 + 2). */
+@media (min-width: 900px) {
+    .list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .item,
+    .item + .item {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+            'code title'
+            'code state';
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: center;
+        padding: 14px;
+        background: var(--kimiko-surface);
+        border: 1px solid var(--kimiko-border);
+        border-radius: var(--kimiko-radius-card);
+    }
+
+    .code {
+        grid-area: code;
+    }
+
+    .item > .grow {
+        grid-area: title;
+    }
+
+    .itemTitle {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Пояснение «сам выбирает…» — в title, а не отдельной строкой плитки. */
+    .itemSub {
+        display: none;
+    }
+
+    .state {
+        grid-area: state;
+    }
+
+    .hint {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .list {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}

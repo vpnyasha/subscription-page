@@ -281,9 +281,129 @@
     margin: 0 0 12px;
 }
 
+/* Логотип приложения из svgLibrary: SVG без размеров, задаём их обёрткой. */
+.logo {
+    padding: 7px;
+}
+
+.logo > svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ── ПК (>= 900px): установка во всю ширину, слева платформы и приложения ── */
 @media (min-width: 900px) {
+    .small {
+        font-size: 14px;
+    }
+
+    .stepDesc {
+        font-size: 15px;
+        max-width: 680px;
+    }
+
+    /* Кнопки шага в ряд, одной высоты, primary первая (порядок из конфига). */
     .stepButtons {
         flex-direction: row;
         flex-wrap: wrap;
+        align-items: stretch;
     }
+
+    .stepButtons > * {
+        height: 44px;
+    }
+
+    .stepTitle {
+        white-space: nowrap;
+    }
+
+    .steps .step + .step,
+    .step {
+        gap: 14px;
+    }
+
+    .appCard {
+        margin-top: 0;
+        padding: 22px 24px;
+    }
+
+    .appName {
+        font-size: 22px;
+    }
+}
+
+.deskTitle {
+    margin: 8px 2px 14px;
+    font-family: var(--kimiko-font-display);
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.deskGrid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.deskSide {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.deskSide > .label:first-child {
+    margin-top: 0;
+}
+
+.deskSide > .label {
+    margin-top: 16px;
+}
+
+.deskMain {
+    min-width: 0;
+}
+
+.segments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.segment {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--kimiko-border);
+    border-radius: var(--kimiko-radius-control);
+    background: var(--kimiko-surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--kimiko-text);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.segment > span {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+@media (hover: hover) {
+    .segment:hover {
+        background: var(--kimiko-surface-hover);
+    }
+}
+
+.segment[data-on] {
+    background: var(--kimiko-ink);
+    border-color: var(--kimiko-ink);
+    color: var(--kimiko-on-ink);
+}
+
+.item[data-on] {
+    background: var(--kimiko-muted);
 }

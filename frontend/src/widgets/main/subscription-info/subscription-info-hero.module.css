@@ -366,3 +366,35 @@ button.item:active {
     border: 1px solid var(--kimiko-border);
     border-radius: 12px;
 }
+
+/* ПК: карточка статуса шире и крупнее, тянется на высоту верхнего ряда. */
+@media (min-width: 900px) {
+    .card {
+        height: 100%;
+        padding: 24px 26px;
+    }
+
+    .big {
+        font-size: 40px;
+    }
+
+    .big.compact {
+        font-size: 32px;
+    }
+
+    .sub {
+        font-size: 17px;
+    }
+
+    .text,
+    .meta,
+    .itemSub,
+    .note,
+    .idChip {
+        font-size: 14px;
+    }
+
+    .itemTitle {
+        font-size: 16px;
+    }
+}

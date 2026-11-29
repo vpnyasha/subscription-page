@@ -24,3 +24,11 @@
     width: 100%;
     align-self: center;
 }
+
+/* ПК: ширину держит контейнер страницы (main.page.module.css), не корень —
+   иначе страница сжималась в мобильную колонку посреди экрана. */
+@media (min-width: 900px) {
+    .mainWide {
+        max-width: none;
+    }
+}

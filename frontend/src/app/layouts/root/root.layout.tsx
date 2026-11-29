@@ -116,7 +116,7 @@ export function RootLayout() {
         <div className={classes.root}>
             <div className="animated-background"></div>
             <div className={classes.content}>
-                <main className={classes.main}>
+                <main className={`${classes.main} ${classes.mainWide}`}>
                     <Outlet />
                 </main>
             </div>

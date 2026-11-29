@@ -49,11 +49,37 @@ function initials(name: string): string {
         : name.slice(0, 2)
 }
 
+/**
+ * Значок приложения: логотип из `svgLibrary` панели по `svgIconKey` приложения,
+ * как рисовал апстрим; ключа нет или он не найден в библиотеке — инициалы.
+ */
+function AppIcon({
+    app,
+    className,
+    svgLibrary
+}: {
+    app: TSubscriptionPageAppConfig
+    className: string
+    svgLibrary: Record<string, string>
+}) {
+    const svg = app.svgIconKey ? getIconFromLibrary(app.svgIconKey, svgLibrary) : undefined
+    if (svg) {
+        return (
+            <span
+                className={`${className} ${classes.logo}`}
+                dangerouslySetInnerHTML={{ __html: svg }}
+            />
+        )
+    }
+    return <span className={className}>{initials(app.name)}</span>
+}
+
 function pickApp(apps: TSubscriptionPageAppConfig[], name: string | null) {
     return apps.find((a) => a.name === name) ?? apps.find((a) => a.featured) ?? apps[0]
 }
 
 interface IProps {
+    isDesktop: boolean
     hasPlatformApps: Record<TSubscriptionPagePlatformKey, boolean>
     platform: TSubscriptionPagePlatformKey | undefined
 }
@@ -63,7 +89,7 @@ interface IProps {
  * рекомендуемое приложение крупно, шаги по одному, остальные приложения списком.
  * Всё содержимое — из конфига панели: приложения, шаги, тексты и кнопки.
  */
-export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps) => {
+export const InstallationGuideConnector = ({ hasPlatformApps, isDesktop, platform }: IProps) => {
     const { t, currentLang, baseTranslations } = useTranslation()
     const texts = getInstallTexts(currentLang)
 
@@ -103,10 +129,18 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
         vibrate('toggle')
         setAppName(name)
         setStep(0)
+        // На ПК список приложений стоит рядом с шагами — прокручивать некуда.
+        if (isDesktop) return
         // Список «Других приложений» ниже шагов — возвращаем к началу установки.
         // Через Lenis: при активной плавной прокрутке нативный scrollIntoView не едет.
         const anchor = document.getElementById(INSTALL_ANCHOR_ID)
         if (anchor) scrollToElement(anchor)
+    }
+
+    const selectPlatform = (key: TSubscriptionPagePlatformKey) => {
+        setSelectedPlatform(key)
+        setAppName(null)
+        setStep(0)
     }
 
     const openPlatformSheet = () => {
@@ -126,9 +160,7 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
                                 key={p.key}
                                 onClick={() => {
                                     vibrate([80])
-                                    setSelectedPlatform(p.key)
-                                    setAppName(null)
-                                    setStep(0)
+                                    selectPlatform(p.key)
                                     close()
                                 }}
                                 type="button"
@@ -233,6 +265,143 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
 
     const stepState = (i: number) => (i < step ? 'done' : i === step ? 'current' : 'next')
 
+    const appPanel = app && (
+        <div className={`${classes.card} ${classes.appCard}`}>
+            <div className={classes.appHero}>
+                <AppIcon app={app} className={classes.appIcon} svgLibrary={svgLibrary} />
+                <div className={classes.grow}>
+                    <div className={classes.appTitleRow}>
+                        <h2 className={classes.appName}>{app.name}</h2>
+                        {app.featured && <span className={classes.badge}>{texts.recommended}</span>}
+                    </div>
+                    <div className={`${classes.small} ${classes.muted}`}>
+                        {plural(currentLang, blocks.length, texts.stepsForms)} · {texts.fewMinutes}
+                    </div>
+                </div>
+            </div>
+
+            <div className={classes.steps}>
+                {blocks.map((block, i) => (
+                    <div key={`${app.name}-${i}`}>
+                        {i > 0 && <div className={classes.stepLine} />}
+                        <div className={classes.step} data-state={stepState(i)}>
+                            <div className={classes.stepNumber}>
+                                {i < step ? <IconCheck size={14} stroke={2.25} /> : i + 1}
+                            </div>
+                            <div className={classes.stepBody}>
+                                <button
+                                    className={classes.stepHead}
+                                    onClick={() => {
+                                        vibrate('tap')
+                                        setStep(i)
+                                    }}
+                                    type="button"
+                                >
+                                    <span
+                                        className={classes.stepTitle}
+                                        dangerouslySetInnerHTML={{
+                                            __html: getLocalizedText(block.title, currentLang)
+                                        }}
+                                    />
+                                    {i < step && (
+                                        <span className={`${classes.small} ${classes.muted}`}>
+                                            {texts.done}
+                                        </span>
+                                    )}
+                                </button>
+                                {i === step && (
+                                    <>
+                                        <p
+                                            className={classes.stepDesc}
+                                            dangerouslySetInnerHTML={{
+                                                __html: getLocalizedText(
+                                                    block.description,
+                                                    currentLang
+                                                )
+                                            }}
+                                        />
+                                        <div className={classes.stepButtons}>
+                                            {renderStepButtons(i)}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+
+                {blocks.length > 0 && step > last && (
+                    <div className={classes.doneLine}>
+                        <IconCheck size={16} stroke={2.25} />
+                        {texts.finished}
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+
+    if (isDesktop) {
+        // Рекомендуемое — первым, остальные в порядке конфига.
+        const ordered = [...apps].sort((a, b) => Number(b.featured) - Number(a.featured))
+        return (
+            <section className={classes.desk}>
+                <h2 className={classes.deskTitle}>{texts.connectDevice}</h2>
+                <div className={classes.deskGrid}>
+                    <div className={classes.deskSide}>
+                        <div className={classes.label}>{texts.platformLabel}</div>
+                        <div className={classes.segments} role="tablist">
+                            {availablePlatforms.map((p) => (
+                                <button
+                                    aria-selected={p.key === selectedPlatform}
+                                    className={classes.segment}
+                                    data-on={p.key === selectedPlatform || undefined}
+                                    key={p.key}
+                                    onClick={() => {
+                                        vibrate('toggle')
+                                        selectPlatform(p.key)
+                                    }}
+                                    role="tab"
+                                    type="button"
+                                >
+                                    <PlatformIcon svg={p.icon} />
+                                    {p.name}
+                                </button>
+                            ))}
+                        </div>
+                        <div className={classes.label}>{texts.appsTitle}</div>
+                        <div className={classes.list}>
+                            {ordered.map((a) => (
+                                <button
+                                    className={classes.item}
+                                    data-on={a === app || undefined}
+                                    key={a.name}
+                                    onClick={() => selectApp(a.name)}
+                                    type="button"
+                                >
+                                    <AppIcon
+                                        app={a}
+                                        className={classes.icon}
+                                        svgLibrary={svgLibrary}
+                                    />
+                                    <span className={classes.grow}>
+                                        <span className={classes.itemTitle}>{a.name}</span>
+                                        <span className={`${classes.small} ${classes.muted}`}>
+                                            {plural(currentLang, a.blocks.length, texts.stepsForms)}
+                                        </span>
+                                    </span>
+                                    {a.featured && (
+                                        <span className={classes.badge}>{texts.recommended}</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    <div className={classes.deskMain}>{appPanel}</div>
+                </div>
+            </section>
+        )
+    }
+
     return (
         <div>
             <div className={classes.label}>{texts.connectDevice}</div>
@@ -254,88 +423,7 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
                 )}
             </button>
 
-            {app && (
-                <div className={`${classes.card} ${classes.appCard}`}>
-                    <div className={classes.appHero}>
-                        <div className={classes.appIcon}>{initials(app.name)}</div>
-                        <div className={classes.grow}>
-                            <div className={classes.appTitleRow}>
-                                <h2 className={classes.appName}>{app.name}</h2>
-                                {app.featured && (
-                                    <span className={classes.badge}>{texts.recommended}</span>
-                                )}
-                            </div>
-                            <div className={`${classes.small} ${classes.muted}`}>
-                                {plural(currentLang, blocks.length, texts.stepsForms)} ·{' '}
-                                {texts.fewMinutes}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={classes.steps}>
-                        {blocks.map((block, i) => (
-                            <div key={`${app.name}-${i}`}>
-                                {i > 0 && <div className={classes.stepLine} />}
-                                <div className={classes.step} data-state={stepState(i)}>
-                                    <div className={classes.stepNumber}>
-                                        {i < step ? <IconCheck size={14} stroke={2.25} /> : i + 1}
-                                    </div>
-                                    <div className={classes.stepBody}>
-                                        <button
-                                            className={classes.stepHead}
-                                            onClick={() => {
-                                                vibrate('tap')
-                                                setStep(i)
-                                            }}
-                                            type="button"
-                                        >
-                                            <span
-                                                className={classes.stepTitle}
-                                                dangerouslySetInnerHTML={{
-                                                    __html: getLocalizedText(
-                                                        block.title,
-                                                        currentLang
-                                                    )
-                                                }}
-                                            />
-                                            {i < step && (
-                                                <span
-                                                    className={`${classes.small} ${classes.muted}`}
-                                                >
-                                                    {texts.done}
-                                                </span>
-                                            )}
-                                        </button>
-                                        {i === step && (
-                                            <>
-                                                <p
-                                                    className={classes.stepDesc}
-                                                    dangerouslySetInnerHTML={{
-                                                        __html: getLocalizedText(
-                                                            block.description,
-                                                            currentLang
-                                                        )
-                                                    }}
-                                                />
-                                                <div className={classes.stepButtons}>
-                                                    {renderStepButtons(i)}
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-
-                        {blocks.length > 0 && step > last && (
-                            <div className={classes.doneLine}>
-                                <IconCheck size={16} stroke={2.25} />
-                                {texts.finished}
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
+            {appPanel}
 
             {others.length > 0 && (
                 <>
@@ -350,7 +438,11 @@ export const InstallationGuideConnector = ({ hasPlatformApps, platform }: IProps
                                 onClick={() => selectApp(other.name)}
                                 type="button"
                             >
-                                <span className={classes.icon}>{initials(other.name)}</span>
+                                <AppIcon
+                                    app={other}
+                                    className={classes.icon}
+                                    svgLibrary={svgLibrary}
+                                />
                                 <span className={classes.grow}>
                                     <span className={classes.itemTitle}>{other.name}</span>
                                     <span className={`${classes.small} ${classes.muted}`}>

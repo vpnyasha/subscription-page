@@ -1,6 +1,7 @@
 import { Button, Image, Stack, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { IconCopy } from '@tabler/icons-react'
+import dayjs from 'dayjs'
 import { useEffect, useMemo, useState } from 'react'
 import { renderSVG } from 'uqr'
 
@@ -23,7 +24,7 @@ import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './subscription-info-hero.module.css'
 import { DAY_MS, getSubscriptionState, HOUR_MS, MINUTE_MS } from './subscription-info-hero.state'
-import { formatNearMoment, getHeroTexts } from './subscription-info-hero.texts'
+import { formatNearMoment, getHeroTexts, localizeTraffic } from './subscription-info-hero.texts'
 
 export type TBadgeTone = 'expired' | 'muted' | 'ok' | 'warning'
 
@@ -136,7 +137,10 @@ export function useSubscriptionHero() {
             return t(baseTranslations.indefinitely)
         }
 
-        return nearMoment ?? formatDate(user.expiresAt, currentLang, baseTranslations)
+        if (nearMoment) return nearMoment
+        // Апстримный формат «12 августа, 2027» — запятая по-русски лишняя.
+        if (currentLang === 'ru') return dayjs(user.expiresAt).locale('ru').format('D MMMM YYYY')
+        return formatDate(user.expiresAt, currentLang, baseTranslations)
     })()
 
     /*
@@ -149,14 +153,16 @@ export function useSubscriptionHero() {
             : expiresValue
 
     const isTrafficUnlimited = user.trafficLimit === '0'
+    const trafficUsed = localizeTraffic(user.trafficUsed, currentLang)
+    const trafficLimit = localizeTraffic(user.trafficLimit, currentLang)
 
     const trafficLine = isTrafficUnlimited
-        ? `${texts.traffic} ${user.trafficUsed} · ${texts.noLimit}`
-        : `${texts.traffic} ${user.trafficUsed} ${texts.trafficOf.replace('{limit}', user.trafficLimit)}`
+        ? `${texts.traffic} ${trafficUsed} · ${texts.noLimit}`
+        : `${texts.traffic} ${trafficUsed} ${texts.trafficOf.replace('{limit}', trafficLimit)}`
 
     const trafficValue = isTrafficUnlimited
-        ? `${user.trafficUsed} / ∞`
-        : `${user.trafficUsed} / ${user.trafficLimit}`
+        ? `${trafficUsed} / ∞`
+        : `${trafficUsed} / ${trafficLimit}`
 
     const badge: { label: string; tone: TBadgeTone } = (() => {
         if (state.kind === 'onboarding') {

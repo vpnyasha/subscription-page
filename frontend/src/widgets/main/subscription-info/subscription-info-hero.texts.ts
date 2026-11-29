@@ -156,3 +156,27 @@ export function formatNearMoment(
 
     return pattern.replace('{time}', time)
 }
+
+const RU_BYTE_UNITS: Record<string, string> = {
+    B: 'Б',
+    KiB: 'КБ',
+    MiB: 'МБ',
+    GiB: 'ГБ',
+    TiB: 'ТБ',
+    PiB: 'ПБ'
+}
+
+/**
+ * Панель отдаёт трафик строкой «176.60 GiB». По-русски — «176,6 ГБ»: запятая,
+ * без хвостовых нулей, русские единицы. Другие языки и нераспознанное — как есть.
+ */
+export function localizeTraffic(value: string, lang: string): string {
+    if (lang !== 'ru') return value
+    const match = /^\s*([\d.]+)\s*([KMGTP]?i?B)\s*$/.exec(value)
+    if (!match) return value
+    const unit = RU_BYTE_UNITS[match[2]!]
+    const num = Number(match[1])
+    if (!unit || Number.isNaN(num)) return value
+    const text = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 }).format(num)
+    return `${text} ${unit}`
+}

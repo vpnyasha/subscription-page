@@ -13,6 +13,11 @@
     max-height: 88svh;
     border-radius: var(--kimiko-radius-sheet) var(--kimiko-radius-sheet) 0 0;
     background: var(--kimiko-surface);
+    /* iOS 26: низ fixed-слоя кончается над плавающей панелью Safari, и между
+       шторкой и панелью просвечивала страница. Тень-копия той же заливки,
+       сдвинутая вниз, продолжает фон шторки под панель до края экрана.
+       Не псевдоэлемент: у контента модалки свой overflow, он бы его обрезал. */
+    box-shadow: 0 200px 0 0 var(--kimiko-surface);
 }
 
 .dialog {

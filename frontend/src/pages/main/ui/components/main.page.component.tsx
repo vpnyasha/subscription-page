@@ -111,7 +111,11 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const install = canConnect && atLeastOnePlatformApp && (
         /* Якорь для главной кнопки карточки: «Подключиться» прокручивает сюда. */
         <div id={INSTALL_ANCHOR_ID}>
-            <InstallationGuideConnector hasPlatformApps={hasPlatformApps} platform={platform} />
+            <InstallationGuideConnector
+                hasPlatformApps={hasPlatformApps}
+                isDesktop={isDesktop}
+                platform={platform}
+            />
         </div>
     )
 
@@ -141,24 +145,24 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
             )
         }
         if (isDesktop) {
+            // ПК: сверху статус и рядом «Другие способы» + Telegram одной высоты,
+            // ниже — установка и серверы во всю ширину контейнера.
             return (
-                <>
-                    {kimikoStatus?.maintenance.enabled && (
-                        <div className={classes.bannerRow}>{banner}</div>
-                    )}
-                    <div className={classes.grid}>
-                        <div className={clsx(classes.col, classes.left)}>
-                            {statusCard}
-                            {telegramRow}
-                            {otherWays}
-                        </div>
-                        <div className={classes.col}>
-                            {install}
-                            {servers}
-                            {note}
-                        </div>
+                <div className={classes.col}>
+                    {banner}
+                    <div className={classes.topRow}>
+                        {statusCard}
+                        {(otherWays || telegramRow) && (
+                            <div className={clsx(classes.col, classes.side)}>
+                                {otherWays}
+                                {telegramRow}
+                            </div>
+                        )}
                     </div>
-                </>
+                    {install}
+                    {servers}
+                    {note}
+                </div>
             )
         }
         return (

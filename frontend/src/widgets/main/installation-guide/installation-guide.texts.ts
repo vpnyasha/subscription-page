@@ -5,6 +5,7 @@ import { IPluralForms } from '@shared/utils/plural'
 /** Строки установки, которых нет в baseTranslations панели. Фолбэк — английский. */
 export interface IInstallTexts {
     allWorks: string
+    appsTitle: string
     appsForms: IPluralForms
     change: string
     connectDevice: string
@@ -15,6 +16,7 @@ export interface IInstallTexts {
     next: string
     otherApps: (platform: string) => string
     platformHint: string
+    platformLabel: string
     platformTitle: string
     recommended: string
     recommendedLower: string
@@ -23,6 +25,7 @@ export interface IInstallTexts {
 
 const RU: IInstallTexts = {
     allWorks: 'Всё работает',
+    appsTitle: 'Приложения',
     appsForms: { one: 'приложение', few: 'приложения', many: 'приложений', other: 'приложения' },
     change: 'Сменить',
     connectDevice: 'Подключить устройство',
@@ -33,6 +36,7 @@ const RU: IInstallTexts = {
     next: 'Понятно, дальше',
     otherApps: (platform) => `Другие приложения для ${platform}`,
     platformHint: 'Определили автоматически — поменяйте, если ошиблись.',
+    platformLabel: 'Устройство',
     platformTitle: 'Ваше устройство',
     recommended: 'Рекомендуем',
     recommendedLower: 'рекомендуем',
@@ -41,6 +45,7 @@ const RU: IInstallTexts = {
 
 const EN: IInstallTexts = {
     allWorks: 'Everything works',
+    appsTitle: 'Apps',
     appsForms: { one: 'app', other: 'apps' },
     change: 'Change',
     connectDevice: 'Connect a device',
@@ -51,6 +56,7 @@ const EN: IInstallTexts = {
     next: 'Got it, next',
     otherApps: (platform) => `Other apps for ${platform}`,
     platformHint: 'Detected automatically — change it if we got it wrong.',
+    platformLabel: 'Device',
     platformTitle: 'Your device',
     recommended: 'Recommended',
     recommendedLower: 'recommended',
