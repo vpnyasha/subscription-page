@@ -85,6 +85,24 @@
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
+    color: var(--kimiko-ink);
+}
+
+/* Флаг: скругление и тонкая рамка поверх, чтобы белые полосы не сливались с плашкой. */
+.flag {
+    position: relative;
+    display: block;
+    border-radius: 3px;
+    overflow: hidden;
+    line-height: 0;
+}
+
+.flag::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--kimiko-border-strong);
 }
 
 .itemTitle {

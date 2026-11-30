@@ -7,6 +7,7 @@ import { vibrate } from '@shared/utils/vibrate'
 
 import classes from './kimiko-status.module.css'
 import { getStatusTexts, IStatusTexts } from './kimiko-status.texts'
+import { ServerBadge } from './server-badge'
 import { IKimikoStatus } from './use-kimiko-status'
 
 function openRefreshSheet(texts: IStatusTexts, supportUrl: string) {
@@ -80,9 +81,6 @@ export function KimikoMaintenanceBanner({ status, supportUrl }: IProps) {
     )
 }
 
-/** Код страны в квадрате: «Москва-Авто» — RU, остальные — ключ из BFF. */
-const serverCode = (key: string) => (key === 'auto' ? 'RU' : key.toUpperCase())
-
 /** «Состояние серверов»; `servers: null` (Prometheus недоступен) — блока нет. */
 export function KimikoServersBlock({ status }: Pick<IProps, 'status'>) {
     const { currentLang } = useTranslation()
@@ -95,7 +93,7 @@ export function KimikoServersBlock({ status }: Pick<IProps, 'status'>) {
             <div className={classes.list}>
                 {status.servers.map((server) => (
                     <div className={classes.item} key={server.key}>
-                        <div className={classes.code}>{serverCode(server.key)}</div>
+                        <ServerBadge serverKey={server.key} />
                         <div className={classes.grow}>
                             <div className={classes.itemTitle}>{server.name}</div>
                             {server.key === 'auto' && (
